@@ -1572,53 +1572,78 @@ function newPdf(){
   d.addFileToVFS("dvc.ttf",PDF_FONT_R);d.addFont("dvc.ttf","DV","normal");
   d.addFileToVFS("dvcb.ttf",PDF_FONT_B);d.addFont("dvcb.ttf","DV","bold");
   d.addFileToVFS("dvm.ttf",PDF_FONT_M);d.addFont("dvm.ttf","DVM","normal");
-  const fix=t=>String(t).replace(/↔/g,"<->").replace(/[‘’]/g,"'").replace(/[^\u0000-\u017F\u2010-\u2027\u2190-\u2193\u2713\u25A1]/g,"-");
+  const fix=t=>String(t).replace(/↔/g,"<->").replace(/[‘’]/g,"'").replace(/[^\u0000-ſ‐-‧←-↓✓□]/g,"-");
   const ot=d.text.bind(d),os=d.splitTextToSize.bind(d),ow=d.getTextWidth.bind(d);
   d.text=(t,...a)=>ot(Array.isArray(t)?t.map(fix):fix(t),...a);d.splitTextToSize=(t,...a)=>os(fix(t),...a);d.getTextWidth=t=>ow(fix(t));
   return d;
 }
-const INK=[12,34,48],MUT=[82,112,128],SEA=[11,90,132],LINE=[200,214,222],SOFT=[236,243,247];
+const INK=[22,34,46],MUT=[88,106,120],SEA=[11,90,132],NAVY=[9,38,66],GOLD=[190,140,30],LINE=[212,222,229],SOFT=[238,244,248],ZEB=[248,250,252],WHITE=[255,255,255];
+/* small wavy chart-contour line across a band (used on covers) */
+function pdfContour(d,x0,x1,y,amp,col,lw){d.setDrawColor(...col);d.setLineWidth(lw);const seg=[];const n=6,w=(x1-x0)/n;
+  for(let i=0;i<n;i++){const s=i%2?-1:1;seg.push([w*.33,-amp*s,w*.66,-amp*s,w,0])}d.lines(seg,x0,y,[1,1],"S",false)}
 function Book(o){
-  const d=newPdf();const W=210,H=297,M=16,CW=W-2*M,TOP=o.header?44:20,BOT=H-16;
-  const B={d,W,H,M,CW,y:TOP,toc:[],lang:o.lang||"en",o,pageNo:1};
+  const d=newPdf();const W=210,H=297,M=18,CW=W-2*M,TOP=o.header?46:22,BOT=H-20;
+  const B={d,W,H,M,CW,y:TOP,toc:[],lang:o.lang||"en",o,pageNo:1,TOP,BOT};
+  const both=B.lang==="both";
   B.font=(st,sz,c=INK)=>{d.setFont("DV",st);d.setFontSize(sz);d.setTextColor(...c)};
   B.add=()=>{d.addPage();B.y=TOP};
   B.need=h=>{if(B.y+h>BOT)B.add()};
   B.L=(x)=>{if(x==null)return "";if(typeof x==="string")return x;return B.lang==="tr"?x.tr:B.lang==="en"?x.en:null};
+  B.t2=(tr,en)=>B.lang==="tr"?tr:B.lang==="en"?en:tr+" / "+en;
   B.lines=(t,w,sz,st="normal")=>{B.font(st,sz);return d.splitTextToSize(String(t),w)};
-  B.h1=(x,num)=>{const t=B.lang==="both"?[x.tr,x.en]:[B.L(x)];B.need(26);B.y+=3;
-    const up=(x,i)=>B.lang==="tr"||(B.lang==="both"&&i===0)?x.toLocaleUpperCase("tr-TR"):x.toUpperCase();const label=(num?num+". ":"")+up(t[0],0);B.toc.push({lvl:1,t:(num?num+". ":"")+(B.lang==="both"?x.tr+" / "+x.en:t[0]),page:d.getNumberOfPages()});
-    d.setFillColor(...SEA);d.rect(M,B.y-5.5,2,t.length>1?12:7.5,"F");B.font("bold",14,SEA);d.text(label,M+5,B.y);
-    if(t[1]){B.font("bold",10.5,MUT);d.text((num?num+". ":"")+t[1].toUpperCase(),M+5,B.y+5.6);B.y+=5.6}B.y+=8};
-  B.h2=(x,num)=>{const t=B.lang==="both"?[x.tr,x.en]:[B.L(x)];B.need(16);B.y+=1.5;B.toc.push({lvl:2,t:(num?num+" ":"")+(B.lang==="both"?x.tr+" / "+x.en:t[0]),page:d.getNumberOfPages()});
-    B.font("bold",11.5,INK);d.text((num?num+" ":"")+t[0],M,B.y);if(t[1]){B.font("bold",9.5,MUT);d.text(t[1],M+(num?d.getTextWidth(num+" ")*0:0),B.y+4.6);B.y+=4.6}B.y+=6};
-  B.para=(x,opt={})=>{const parts=B.lang==="both"&&typeof x==="object"?[[x.tr,INK],[x.en,MUT]]:[[B.L(x),opt.c||INK]];
-    parts.forEach(([t,c],k)=>{if(!t)return;const sz=opt.sz||(k?8.8:9.6);const ls=B.lines(t,CW-(opt.ind||0),sz,opt.b?"bold":"normal");const lh=sz*.43;
-      for(let i=0;i<ls.length;i++){B.need(lh+1);B.font(opt.b?"bold":"normal",sz,c);d.text(ls[i],M+(opt.ind||0),B.y);B.y+=lh}B.y+=k||B.lang!=="both"?2.2:1});};
-  B.bul=(list,opt={})=>{list.forEach(x=>{const parts=B.lang==="both"&&typeof x==="object"?[[x.tr,INK,9.4],[x.en,MUT,8.6]]:[[B.L(x),INK,9.4]];
-    parts.forEach(([t,c,sz],k)=>{if(!t)return;const ls=B.lines(t,CW-7,sz);const lh=sz*.43;B.need(lh*Math.min(ls.length,3)+1);
-      if(!k){d.setFillColor(...SEA);d.circle(M+2.2,B.y-1.2,.75,"F")}ls.forEach(l=>{B.need(lh);B.font("normal",sz,c);d.text(l,M+6,B.y);B.y+=lh});});B.y+=1.3});B.y+=1.5};
-  B.steps=(list)=>{list.forEach((x,i)=>{const parts=B.lang==="both"&&typeof x==="object"?[[x.tr,INK,9.4],[x.en,MUT,8.6]]:[[B.L(x),INK,9.4]];
-    parts.forEach(([t,c,sz],k)=>{if(!t)return;const ls=B.lines(t,CW-16,sz);const lh=sz*.43;B.need(lh*Math.min(ls.length,3)+2);
-      if(!k){d.setDrawColor(...MUT);d.setLineWidth(.3);d.rect(M,B.y-3.1,3.4,3.4);B.font("bold",9.4,SEA);d.text(String(i+1)+".",M+5,B.y)}
-      ls.forEach(l=>{B.need(lh);B.font("normal",sz,c);d.text(l,M+11,B.y);B.y+=lh})});B.y+=1.6});B.y+=1.5};
-  B.table=(head,rows,widths,opt={})=>{const sz=opt.sz||8.2;const lh=sz*.42;const pad=1.6;const ws=widths.map(w=>w*CW);
-    const drawRow=(cells,isHead)=>{const ls=cells.map((c,i)=>B.lines(c==null?"":String(c),ws[i]-2*pad,sz,isHead?"bold":"normal"));const h=Math.max(...ls.map(l=>l.length))*lh+2*pad+.6;
-      if(B.y+h>BOT){B.add();if(!isHead)drawRow(head,true)}let x=M;
-      if(isHead){d.setFillColor(...SOFT);d.rect(M,B.y,CW,h,"F")}
-      d.setDrawColor(...LINE);d.setLineWidth(.2);
-      ls.forEach((l,i)=>{d.rect(x,B.y,ws[i],h);B.font(isHead?"bold":"normal",sz,isHead?SEA:INK);d.text(l,x+pad,B.y+pad+lh*.85);x+=ws[i]});B.y+=h};
-    B.need(14);drawRow(head,true);rows.forEach(r=>drawRow(r,false));B.y+=4};
-  B.kv=(rows,w1=.36)=>B.table([B.lang==="tr"?"Bilgi":B.lang==="both"?"Bilgi / Item":"Item",B.lang==="tr"?"Değer":B.lang==="both"?"Değer / Value":"Value"],rows,[w1,1-w1]);
+  const up=(s,tr)=>tr?s.toLocaleUpperCase("tr-TR"):s.toUpperCase();
+  /* chapter heading */
+  B.h1=(x,num,opt={})=>{let tr=x.tr,en=x.en,label=null,lab2=null;
+    const an=/^(Ek|Annex) ([A-Z]) — (.*)$/;const mt=an.exec(tr||""),me=an.exec(en||"");
+    if(mt||me){label=B.lang==="en"?"ANNEX "+me[2]:B.lang==="tr"?"EK "+mt[2]:"EK "+mt[2]+"  ·  ANNEX "+me[2];tr=mt?mt[3]:tr;en=me?me[3]:en}
+    else if(num){label=B.lang==="en"?"CHAPTER "+num:B.lang==="tr"?"BÖLÜM "+num:"BÖLÜM "+num+"  ·  CHAPTER "+num}
+    const t=both?[tr,en]:[B.lang==="tr"?tr:en];
+    if(!opt.noToc)B.toc.push({lvl:1,num:num?String(num):(mt||me)?(me||mt)[2]:"",t:both?x.tr.replace(an,"$3")+" / "+x.en.replace(an,"$3"):t[0],page:d.getNumberOfPages()});
+    if(!o.chapters){B.need(22);B.y+=3;d.setFillColor(...SEA);d.rect(M,B.y-5.5,1.6,t.length>1?12:7.5,"F");B.font("bold",14,NAVY);d.text((num?num+". ":"")+t[0],M+5,B.y);
+      if(t[1]){B.font("bold",10.5,MUT);d.text(t[1],M+5,B.y+5.6);B.y+=5.6}B.y+=8;return}
+    const tl=B.lines(t[0],CW-28,18,"bold");const h=(label?7:0)+tl.length*7.6+(t[1]?6:0)+12;B.need(h+20);B.y+=2;
+    if(num||(mt||me)){B.font("bold",46,[226,234,240]);d.text(String(num||(me||mt)[2]),W-M,B.y+14,{align:"right"})}
+    if(label){B.font("bold",8.4,GOLD);d.text(label,M,B.y+3);B.y+=9}
+    B.font("bold",18,NAVY);tl.forEach(l=>{d.text(l,M,B.y+3.5);B.y+=7.6});
+    if(t[1]){B.font("normal",11,MUT);d.text(t[1],M,B.y+1.5);B.y+=6}
+    B.y+=1.5;d.setFillColor(...GOLD);d.rect(M,B.y,16,.9,"F");d.setDrawColor(...LINE);d.setLineWidth(.25);d.line(M+18,B.y+.45,W-M,B.y+.45);B.y+=10};
+  B.h2=(x,num,opt={})=>{const t=both?[x.tr,x.en]:[B.L(x)];B.need(18);B.y+=2.5;if(!opt.noToc)B.toc.push({lvl:2,num:num||"",t:both?x.tr+" / "+x.en:t[0],page:d.getNumberOfPages()});
+    let ox=0;if(num){B.font("bold",11.2,SEA);d.text(num,M,B.y);ox=Math.max(d.getTextWidth(num)+3,10)}
+    const ls=B.lines(t[0],CW-ox,11.2,"bold");B.font("bold",11.2,NAVY);ls.forEach((l,i)=>{d.text(l,M+ox,B.y);if(i<ls.length-1)B.y+=5});
+    if(t[1]){B.font("normal",9.2,MUT);d.text(t[1],M+ox,B.y+4.6);B.y+=4.6}B.y+=6.4};
+  B.para=(x,opt={})=>{const parts=both&&typeof x==="object"?[[x.tr,INK],[x.en,MUT]]:[[B.L(x),opt.c||INK]];
+    parts.forEach(([t,c],k)=>{if(!t)return;const sz=opt.sz||(k?8.8:9.6);const ls=B.lines(t,CW-(opt.ind||0),sz,opt.b?"bold":"normal");const lh=sz*.47;
+      for(let i=0;i<ls.length;i++){B.need(lh+1);B.font(opt.b?"bold":"normal",sz,c);d.text(ls[i],M+(opt.ind||0),B.y);B.y+=lh}B.y+=k||!both?2.6:1.2});};
+  B.bul=(list,opt={})=>{list.forEach(x=>{const parts=both&&typeof x==="object"?[[x.tr,INK,9.4],[x.en,MUT,8.6]]:[[B.L(x),INK,9.4]];
+    parts.forEach(([t,c,sz],k)=>{if(!t)return;const ls=B.lines(t,CW-7,sz);const lh=sz*.47;B.need(lh*Math.min(ls.length,3)+1);
+      if(!k){d.setFillColor(...SEA);d.rect(M+1.2,B.y-2.35,1.5,1.5,"F")}ls.forEach(l=>{B.need(lh);B.font("normal",sz,c);d.text(l,M+6,B.y);B.y+=lh});});B.y+=1.6});B.y+=1.8};
+  B.steps=(list)=>{list.forEach((x,i)=>{const parts=both&&typeof x==="object"?[[x.tr,INK,9.4],[x.en,MUT,8.6]]:[[B.L(x),INK,9.4]];
+    parts.forEach(([t,c,sz],k)=>{if(!t)return;const ls=B.lines(t,CW-10,sz);const lh=sz*.47;B.need(lh*Math.min(ls.length,3)+2);
+      if(!k){d.setFillColor(...SEA);d.circle(M+2.6,B.y-1.25,2.5,"F");B.font("bold",7.6,WHITE);d.text(String(i+1),M+2.6,B.y-.1,{align:"center"})}
+      ls.forEach(l=>{B.need(lh);B.font("normal",sz,c);d.text(l,M+8.5,B.y);B.y+=lh})});B.y+=2});B.y+=1.6};
+  /* table: navy header, zebra rows, light grid. opt.sz, opt.keyCol (first column shaded, no header when head is null) */
+  B.table=(head,rows,widths,opt={})=>{const sz=opt.sz||8.2;const lh=sz*.44;const pad=1.9;const ws=widths.map(w=>w*CW);let zi=0;
+    const drawRow=(cells,isHead)=>{const ls=cells.map((c,i)=>B.lines(c==null?"":String(c),ws[i]-2*pad,sz,isHead||(opt.keyCol&&i===0)?"bold":"normal"));const h=Math.max(1,...ls.map(l=>l.length))*lh+2*pad+.8;
+      if(B.y+h>BOT){B.add();if(!isHead&&head)drawRow(head,true)}let x=M;
+      if(isHead){d.setFillColor(...NAVY);d.rect(M,B.y,CW,h,"F")}else{if(zi++%2){d.setFillColor(...ZEB);d.rect(M,B.y,CW,h,"F")}if(opt.keyCol){d.setFillColor(...SOFT);d.rect(M,B.y,ws[0],h,"F")}}
+      d.setDrawColor(...LINE);d.setLineWidth(.18);
+      ls.forEach((l,i)=>{if(!isHead)d.rect(x,B.y,ws[i],h);B.font(isHead||(opt.keyCol&&i===0)?"bold":"normal",isHead?sz-.2:sz,isHead?WHITE:opt.keyCol&&i===0?NAVY:INK);d.text(l,x+pad,B.y+pad+lh*.9);x+=ws[i]});B.y+=h};
+    B.need(16);if(head)drawRow(head,true);rows.forEach(r=>drawRow(r,false));B.y+=5};
+  B.kv=(rows,w1=.34)=>B.table(null,rows,[w1,1-w1],{keyCol:true,sz:8.4});
   B.blank=(h)=>{B.need(h);d.setDrawColor(...LINE);d.setLineWidth(.2);d.rect(M,B.y,CW,h);B.y+=h+4};
-  B.note=(x)=>{const t=B.lang==="both"&&typeof x==="object"?x.tr+"\n"+x.en:B.L(x);const ls=B.lines(t,CW-8,8.6);const h=ls.length*3.8+5;B.need(h+2);
-    d.setFillColor(...SOFT);d.rect(M,B.y-1,CW,h,"F");d.setFillColor(...SEA);d.rect(M,B.y-1,1.2,h,"F");B.font("normal",8.6,INK);d.text(ls,M+5,B.y+3.2);B.y+=h+3};
+  B.note=(x,lab)=>{const t=both&&typeof x==="object"?x.tr+"\n"+x.en:B.L(x);const ls=B.lines(t,CW-10,8.6);const h=ls.length*4+10;B.need(h+3);
+    d.setFillColor(...SOFT);d.rect(M,B.y-1,CW,h,"F");d.setFillColor(...SEA);d.rect(M,B.y-1,1.2,h,"F");
+    B.font("bold",7.2,SEA);d.text(lab||(B.lang==="tr"?"NOT":both?"NOT / NOTE":"NOTE"),M+5,B.y+3.4);B.font("normal",8.6,INK);d.text(ls,M+5,B.y+8.2);B.y+=h+4};
+  B.tocNeed=()=>{let p=1,y=TOP+32;B.toc.forEach(e=>{const lh=e.lvl===1?6.8:5;if(y+lh>BOT){p++;y=TOP+4}y+=lh+(e.lvl===1?1.6:0)});return p};
   B.finish=(tocPages)=>{
-    if(tocPages&&tocPages.length){let p=0,y=TOP;d.setPage(tocPages[0]);const ttl=B.lang==="tr"?"İÇİNDEKİLER":B.lang==="both"?"İÇİNDEKİLER / CONTENTS":"CONTENTS";B.font("bold",14,SEA);d.text(ttl,W/2,y,{align:"center"});y+=10;
-      B.toc.forEach(e=>{if(y>BOT-4){p++;if(p>=tocPages.length)return;d.setPage(tocPages[p]);y=TOP}
-        const ind=e.lvl===1?0:6;B.font(e.lvl===1?"bold":"normal",e.lvl===1?9.4:8.8,e.lvl===1?INK:MUT);const t=d.splitTextToSize(e.t,CW-ind-14)[0];d.text(t,M+ind,y);
-        const tw=d.getTextWidth(t);d.setDrawColor(...LINE);d.setLineDashPattern([.4,.9],0);d.line(M+ind+tw+1.5,y-.6,W-M-10,y-.6);d.setLineDashPattern([],0);d.text(String(e.page),W-M,y,{align:"right"});y+=e.lvl===1?6.2:5.2})}
-    const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);if(o.header&&i>1)o.header(B,i,n);else if(i>1){B.font("normal",7.5,MUT);d.text(`${o.footer||""}`,M,H-8);d.text(`${i} / ${n}`,W-M,H-8,{align:"right"})}}
+    if(tocPages&&tocPages.length){let p=0;d.setPage(tocPages[0]);B.y=TOP;B.h1({tr:"İçindekiler",en:"Contents"},null,{noToc:true});let y=B.y;
+      B.toc.forEach(e=>{const lh=e.lvl===1?6.8:5;if(y+lh>BOT){p++;if(p>=tocPages.length)return;d.setPage(tocPages[p]);y=TOP+4}
+        if(e.lvl===1){y+=1.6;B.font("bold",9.8,SEA);d.text(e.num,M,y);B.font("bold",9.8,NAVY)}else B.font("normal",8.8,MUT);
+        const ind=e.lvl===1?10:10+(e.num?12:0);if(e.lvl===2&&e.num){B.font("normal",8.8,SEA);d.text(e.num,M+10,y);B.font("normal",8.8,INK)}
+        const t=d.splitTextToSize(e.t,CW-ind-16)[0];d.text(t,M+ind,y);
+        const tw=d.getTextWidth(t);d.setDrawColor(...(e.lvl===1?MUT:LINE));d.setLineWidth(.2);d.setLineDashPattern([.3,1.1],0);d.line(M+ind+tw+2,y-.6,W-M-9,y-.6);d.setLineDashPattern([],0);
+        B.font(e.lvl===1?"bold":"normal",e.lvl===1?9.8:8.8,e.lvl===1?NAVY:MUT);d.text(String(e.page),W-M,y,{align:"right"});y+=lh})}
+    const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);if(o.header&&i>1)o.header(B,i,n);else if(i>1){d.setDrawColor(...LINE);d.setLineWidth(.25);d.line(M,H-13,W-M,H-13);B.font("normal",7.5,MUT);d.text(`${o.footer||""}`,M,H-8.5);d.text(`${i} / ${n}`,W-M,H-8.5,{align:"right"})}}
     return d};
   return B;
 }
@@ -1628,18 +1653,27 @@ async function pdfRun(btn,make,name){
   try{const d=make();await saveBlob(name,d.output("blob"))}catch(e){toast("Couldn't make the PDF: "+(e.message||e.code))}
   finally{btn.disabled=false;btn.textContent=old}
 }
-/* page header like a controlled company manual: logo / ship · title · issued / approved · date / revision · page */
+/* page header of a controlled company manual: logo + ship | title band | doc no · issued · approved · rev/date · page */
 function manualHeader(info){
-  return (B,i,n)=>{const d=B.d,M=B.M,W=B.W,CW=B.CW;const x0=M,y0=9,h1=13,h2=12;const lw=34;
-    d.setDrawColor(...SEA);d.setLineWidth(.35);
-    d.rect(x0,y0,lw,h1+h2);d.rect(x0+lw,y0,CW-lw,h1);
-    if(info.logo){try{d.addImage(info.logo,"JPEG",x0+3,y0+2,lw-6,h1-4,undefined,"FAST")}catch(e){}}else{B.font("bold",7.5,SEA);d.text(d.splitTextToSize(info.company||"",lw-4),x0+lw/2,y0+6,{align:"center"})}
-    B.font("bold",7.6,INK);d.text(d.splitTextToSize("M/V "+info.ship,lw-3),x0+lw/2,y0+h1+5.5,{align:"center"});
-    B.font("bold",10.5,INK);d.text(info.titleEn,x0+lw+(CW-lw)/2,y0+5.6,{align:"center"});B.font("normal",9,MUT);d.text(info.titleTr,x0+lw+(CW-lw)/2,y0+10.4,{align:"center"});
-    const cw=(CW-lw)/5,cy=y0+h1;const cells=[["Issued by / Yayınlayan",info.issued,"Date / Tarih",info.date],["Approved by / Onaylayan",info.approved,"Revision / Revizyon",info.rev]];
-    cells.forEach((r,ri)=>{r.forEach((c,ci)=>{const cx=x0+lw+ci*cw;d.rect(cx,cy+ri*h2/2,cw,h2/2);B.font(ci%2?"bold":"normal",6.6,ci%2?INK:MUT);d.text(d.splitTextToSize(String(c||""),cw-2)[0],cx+cw/2,cy+ri*h2/2+4,{align:"center"})})});
-    const px=x0+lw+4*cw;d.rect(px,cy,cw,h2);B.font("normal",6.6,MUT);d.text("Page / Sayfa",px+cw/2,cy+4.2,{align:"center"});B.font("bold",8,INK);d.text(`${i} / ${n}`,px+cw/2,cy+9,{align:"center"});
-    B.font("normal",6.8,MUT);d.text(info.foot||"",M,B.H-8)};
+  return (B,i,n)=>{const d=B.d,M=B.M,W=B.W,H=B.H,CW=B.CW;const lang=B.lang;const lb=(tr,en)=>lang==="tr"?tr:lang==="en"?en:en+" / "+tr;
+    const x0=M,y0=10,h1=12,h2=12,lw=38,rx=x0+lw,rw=CW-lw;
+    // left cell
+    d.setDrawColor(...LINE);d.setLineWidth(.3);d.rect(x0,y0,lw,h1+h2);
+    if(info.logo){try{d.addImage(info.logo,"JPEG",x0+4,y0+1.6,lw-8,h1-3.2,undefined,"FAST")}catch(e){}}else{B.font("bold",7.4,NAVY);const cl=d.splitTextToSize(info.company||"",lw-5).slice(0,2);d.text(cl,x0+lw/2,y0+(cl.length>1?5:7),{align:"center"})}
+    d.line(x0,y0+h1,x0+lw,y0+h1);B.font("bold",7.2,INK);const sl=d.splitTextToSize(info.shipLabel,lw-4).slice(0,2);d.text(sl,x0+lw/2,y0+h1+(sl.length>1?4.6:7.4),{align:"center"});
+    // title band
+    d.setFillColor(...NAVY);d.rect(rx,y0,rw,h1,"F");d.setFillColor(...GOLD);d.rect(rx,y0+h1-.8,rw,.8,"F");
+    const tt=lang==="tr"?[info.titleTr]:lang==="en"?[info.titleEn]:[info.titleEn,info.titleTr];
+    if(tt.length>1){B.font("bold",9.8,WHITE);d.text(tt[0],rx+rw/2,y0+5,{align:"center"});B.font("normal",7.2,[170,200,222]);d.text(tt[1],rx+rw/2,y0+9.1,{align:"center"})}
+    else{B.font("bold",10.4,WHITE);d.text(tt[0],rx+rw/2,y0+7.3,{align:"center"})}
+    // meta row
+    const cells=[[lb("Doküman no","Document no."),info.docNo],[lb("Yayınlayan","Issued by"),info.issued],[lb("Onaylayan","Approved by"),info.approved],[lb("Revizyon / tarih","Revision / date"),info.rev+" · "+info.date],[lb("Sayfa","Page"),`${i} / ${n}`]];
+    const ws=[.2,.2,.22,.24,.14].map(f=>f*rw);let cx=rx;const cy=y0+h1;
+    cells.forEach(([l,v],k)=>{d.setDrawColor(...LINE);d.setLineWidth(.3);d.rect(cx,cy,ws[k],h2);B.font("normal",5.6,MUT);d.text(d.splitTextToSize(l.toUpperCase(),ws[k]-2)[0],cx+ws[k]/2,cy+4,{align:"center"});
+      B.font("bold",k===4?8.4:7.4,k===4?NAVY:INK);d.text(d.splitTextToSize(String(v||"—"),ws[k]-2)[0],cx+ws[k]/2,cy+9,{align:"center"});cx+=ws[k]});
+    // footer
+    d.setDrawColor(...LINE);d.setLineWidth(.25);d.line(M,H-13,W-M,H-13);
+    B.font("normal",6.8,MUT);d.text(info.foot||"",M,H-8.5);B.font("bold",6.8,MUT);d.text(lb("Basılı kopyası kontrolsüzdür","Uncontrolled when printed"),W-M,H-8.5,{align:"right"})};
 }
 
 /* ================== SHIP CYBER SECURITY MANUAL (PDF) ================== */
@@ -1734,29 +1768,48 @@ const MAN={
   review:[T("Siber senaryolu tatbikat en az yılda bir yapılır ve kayıt altına alınır.","A drill with a cyber scenario is held at least once a year and recorded."),T("Bu el kitabı, kontrol listesi ve ağ çizimi yılda en az bir kez ve her olaydan veya önemli değişiklikten sonra gözden geçirilir.","This manual, the checklist and the network drawing are reviewed at least once a year and after every incident or major change."),T("Siber güvenlik iç denetim programına dahildir; davranış ve farkındalık da denetlenir (TMSA 13.3.3).","Cyber security is part of the internal audit programme; behaviour and awareness are audited too (TMSA 13.3.3)."),T("SIRE 2.0 (Soru 7.5.1), RightShip (RISQ 12.7, 12.8) ve TMSA Element 13 hazırlığı bu uygulamadaki Inspection readiness sayfasında izlenir.","Readiness for SIRE 2.0 (Question 7.5.1), RightShip (RISQ 12.7, 12.8) and TMSA Element 13 is tracked on the Inspection readiness page of this app.")],
   xref:[["ISM Code / MSC.428(98)","2, 3, 10"],["MSC-FAL.1/Circ.3/Rev.4 (Govern–Recover)","2–12"],["IACS UR E26 (ship cyber resilience)","5, 6, 7, 10, 12, Ek E"],["IACS UR E27 (system cyber resilience)","7, 13"],["IACS UR E22 (computer-based systems)","5, 7"],["SIRE 2.0 Q7.5.1","3, 5, 7, 8, 10, Ek A–F"],["RightShip RISQ 3.2 — 12.7, 12.8, 3.18, 3.28, 3.15","7, 8, 10"],["OCIMF TMSA 3 — Element 13","2, 8, 13"],["BIMCO et al. Guidelines on Cyber Security Onboard Ships v5","4–12"],["EMSA MARSEC Doc. 9209 / Reg. 725/2004","3, 11"],["EU NIS2 Directive 2022/2555","3, 11"],["NIST CSF 2.0","2–12"],["USCG MCAAG / IAPH guidelines (ship–port interface)","8"]]
 };
-function manInfo(s){const m=s.man||{};return {company:m.company||"",ship:s.name||"",titleEn:"CYBER SECURITY MANUAL",titleTr:"SİBER GÜVENLİK EL KİTABI",issued:m.issuedBy||"D.P.A.",approved:m.approvedBy||"General Manager",date:m.date||todayStr(),rev:m.rev||"Rev.00",logo:m.logo||"",foot:(m.company?m.company+" · ":"")+"Controlled copy when printed from Cyber Genius · "+todayStr()}}
+function shipLabel(s){const n=s.name||"";return /(^|[\s–-])(M\/?V|M\/?T|MV|MT)\s/i.test(n+" ")?n:"M/V "+n}
+function manInfo(s){const m=s.man||{};const docNo=m.docNo||("CSM-"+(s.imo||"000"));return {company:m.company||"",ship:s.name||"",shipLabel:shipLabel(s),docNo,titleEn:"CYBER SECURITY MANUAL",titleTr:"SİBER GÜVENLİK EL KİTABI",issued:m.issuedBy||"D.P.A.",approved:m.approvedBy||"General Manager",date:m.date||todayStr(),rev:m.rev||"Rev.00",logo:m.logo||"",foot:(m.company?m.company+"  ·  ":"")+docNo+"  ·  "+(m.rev||"Rev.00")+"  ·  Cyber Genius"}}
+const DEF_EN=["Antivirus","Backup","Computer-based system (CBS)","Cyber incident","Cyber risk management","DoS / DDoS","DMZ / Update area","Firewall","GNSS spoofing / jamming","Information technology (IT)","Operational technology (OT)","Malware","Ransomware","Man-in-the-middle (MITM)","IP spoofing","Phishing","Proxy server","Removable media","Remote access","Social engineering","VLAN","Minimal risk condition"];
+const DEF_TR=["Antivirüs","Yedek","Bilgisayar tabanlı sistem (CBS)","Siber olay","Siber risk yönetimi","DoS / DDoS","DMZ / Güncelleme alanı","Güvenlik duvarı","GNSS sahteciliği / karıştırma","Bilgi teknolojisi (IT)","Operasyonel teknoloji (OT)","Kötü amaçlı yazılım","Fidye yazılımı","Ortadaki adam (MITM)","IP sahteciliği","Kimlik avı","Proxy sunucu","Taşınabilir ortam","Uzaktan erişim","Sosyal mühendislik","VLAN","Asgari risk durumu"];
+const splitTE=(t,lang)=>{const i=t.indexOf(" / ");if(i<0||lang==="both")return t;return lang==="tr"?t.slice(0,i):t.slice(i+3)};
 function buildManual(s,lang){
   const info=manInfo(s);const m=s.man||{};const co=m.company||"The Company";
   const L2=(tr,en)=>lang==="tr"?tr:lang==="en"?en:tr+" / "+en;
   const run=(tocCount)=>{
-    const B=Book({lang,header:manualHeader(info)});const d=B.d;
+    const B=Book({lang,header:manualHeader(info),chapters:true});const d=B.d;
     // cover
-    d.setDrawColor(...SEA);d.setLineWidth(1.6);d.rect(10,10,190,277);d.setLineWidth(.4);d.rect(13,13,184,271);
-    if(info.logo){try{d.addImage(info.logo,"JPEG",75,32,60,30,undefined,"FAST")}catch(e){}}else if(m.company){B.font("bold",16,SEA);d.text(m.company,105,50,{align:"center"})}
-    B.font("bold",24,SEA);if(lang!=="en")d.text("SİBER GÜVENLİK EL KİTABI",105,100,{align:"center"});if(lang!=="tr")d.text("CYBER SECURITY MANUAL",105,lang==="en"?100:114,{align:"center"});
-    B.font("bold",20,INK);d.text("M/V "+(s.name||""),105,140,{align:"center"});
-    B.font("normal",10,MUT);d.text([`IMO ${s.imo||"-"}  ·  ${s.flag||"-"}  ·  ${s.type||""}`],105,148,{align:"center"});
-    B.font("bold",10,INK);d.text("IMO MSC.428(98) · ISM CODE · MSC-FAL.1/CIRC.3/REV.4",105,172,{align:"center"});d.text("IACS UR E26 / E27 · SIRE 2.0 · RIGHTSHIP RISQ · TMSA 3",105,178,{align:"center"});
-    B.font("bold",9.5,INK);d.text(L2("HAZIRLAYAN","PREPARED BY"),105,236,{align:"center"});B.font("normal",9.5,INK);d.text(m.preparedBy||co,105,242,{align:"center"});d.text(`${info.rev}  ·  ${info.date}`,105,250,{align:"center"});
-    // revisions
-    B.add();B.font("bold",14,SEA);d.text(L2("REVİZYONLAR","REVISIONS"),B.W/2,B.y,{align:"center"});B.y+=8;
-    B.table([L2("Tarih","Date"),L2("Bölüm","Chapter"),L2("Revizyon","Revision"),L2("Açıklama","Description")],[[info.date,L2("Tümü","All"),info.rev,m.revNote||L2("İlk yayın","First issue")],["","","",""],["","","",""],["","","",""]],[.18,.16,.16,.5]);
-    B.para(T("Bu el kitabı Cyber Genius uygulamasındaki gemi kayıtlarından üretilmiştir. Ekipman, ağ ve kontrol listesi bilgileri uygulamada güncellendiğinde el kitabı yeniden üretilmelidir.","This manual is produced from the ship records in the Cyber Genius app. When equipment, network or checklist information changes in the app, the manual should be produced again."));
+    const W=210,ty=lang==="tr";const LB=(tr,en)=>lang==="tr"?tr:en;
+    d.setFillColor(...NAVY);d.rect(0,0,W,132,"F");
+    [[18,30,[22,60,94],.35],[34,26,[24,64,99],.35],[52,34,[22,60,94],.3],[70,22,[26,68,104],.3],[88,30,[22,60,94],.3],[106,26,[24,64,99],.3],[122,20,[22,60,94],.3]].forEach(([y,a,c,w],k)=>pdfContour(d,-10,W+10,y,a/6,c,w));
+    d.setFillColor(...GOLD);d.rect(0,132,W,1.6,"F");
+    if(info.logo){d.setFillColor(...WHITE);d.rect(18,16,50,24,"F");try{d.addImage(info.logo,"JPEG",21,18,44,20,undefined,"FAST")}catch(e){}}else{B.font("bold",11,WHITE);d.text(d.splitTextToSize(m.company||"",110),18,24)}
+    d.setDrawColor(...GOLD);d.setLineWidth(.4);const tag=LB("KONTROLLÜ DOKÜMAN","CONTROLLED DOCUMENT");B.font("bold",7,GOLD);const tw=d.getTextWidth(tag)+8;d.rect(W-18-tw,18,tw,7);d.text(tag,W-18-tw/2,22.6,{align:"center"});
+    B.font("bold",8.6,GOLD);d.text(lang==="tr"?"GEMİ SİBER GÜVENLİK YÖNETİMİ":lang==="en"?"SHIP CYBER SECURITY MANAGEMENT":"GEMİ SİBER GÜVENLİK YÖNETİMİ  ·  SHIP CYBER SECURITY MANAGEMENT",18,64);
+    if(lang==="both"){B.font("bold",27,WHITE);d.text("Siber Güvenlik El Kitabı",18,78);B.font("normal",15,[170,200,222]);d.text("Cyber Security Manual",18,87)}
+    else{B.font("bold",30,WHITE);d.text(ty?"Siber Güvenlik El Kitabı":"Cyber Security Manual",18,81)}
+    d.setFillColor(...GOLD);d.rect(18,95,22,1.1,"F");
+    B.font("bold",18,WHITE);d.text(shipLabel(s),18,109);B.font("normal",9.5,[170,200,222]);d.text(`IMO ${s.imo||"-"}   ·   ${s.flag||"-"}   ·   ${typeof STYPES!=="undefined"?STYPES[shipKind(s)].label:s.type||""}`,18,116);
+    const grid=(title,y,cells)=>{B.font("bold",8,SEA);d.text(title.toUpperCase(),18,y);d.setDrawColor(...LINE);d.setLineWidth(.25);d.line(18,y+2,W-18,y+2);
+      const cw=(W-36)/3;cells.forEach(([l,v],k)=>{const cx=18+(k%3)*cw,cy=y+9+Math.floor(k/3)*13;B.font("normal",6.6,MUT);d.text(l.toUpperCase(),cx,cy);B.font("bold",9.6,INK);d.text(d.splitTextToSize(String(v||"—"),cw-4)[0],cx,cy+5)})};
+    grid(L2("Gemi bilgileri","Ship particulars"),148,[[L2("IMO numarası","IMO number"),s.imo],[L2("Bayrak","Flag"),s.flag],[L2("Gemi tipi","Ship type"),typeof STYPES!=="undefined"?STYPES[shipKind(s)].label:s.type],[L2("Çağrı işareti","Call sign"),m.callSign],[L2("Klas","Class society"),m.classSoc],[L2("İnşa yılı","Year built"),m.built]]);
+    grid(L2("Doküman kontrolü","Document control"),190,[[L2("Doküman no","Document no."),info.docNo],[L2("Revizyon","Revision"),info.rev],[L2("Yayın tarihi","Issue date"),info.date],[L2("Hazırlayan","Prepared by"),m.preparedBy||co],[L2("Yayınlayan","Issued by"),info.issued],[L2("Onaylayan","Approved by"),info.approved]]);
+    B.font("bold",8,SEA);d.text(L2("Uyumlu olduğu kurallar","Prepared in line with").toUpperCase(),18,232);d.setDrawColor(...LINE);d.line(18,234,W-18,234);
+    const rg=typeof regsFor==="function"?regsFor(s):[];const chips=["IMO MSC.428(98)","ISM Code","MSC-FAL.1/Circ.3/Rev.4","IACS UR E26 / E27","BIMCO Guidelines v5",...(rg.includes("sire")?["OCIMF SIRE 2.0"]:[]),...(rg.includes("tmsa")?["OCIMF TMSA 3"]:[]),...(rg.includes("risq")?["RightShip RISQ 3.2"]:[]),...(s.eu?["EU NIS2","EMSA MARSEC 9209"]:[]),"NIST CSF 2.0"];
+    let cx=18,cyy=239;chips.forEach(c=>{B.font("bold",7.4,SEA);const w=d.getTextWidth(c)+7;if(cx+w>W-18){cx=18;cyy+=9}d.setFillColor(...SOFT);d.rect(cx,cyy,w,6.4,"F");d.text(c,cx+3.5,cyy+4.4);cx+=w+2.5});
+    d.setFillColor(...NAVY);d.rect(0,279,W,18,"F");B.font("bold",7.6,WHITE);d.text(m.company||"",18,289.5);B.font("normal",7,[170,200,222]);d.text(lang==="both"?["Gizli — gemide ve şirket personeli tarafından kullanım içindir","Confidential — for use on board and by company personnel"]:[L2("Gizli — gemide ve şirket personeli tarafından kullanım içindir","Confidential — for use on board and by company personnel")],W-18,lang==="both"?287.5:289.5,{align:"right"});
+    // revision record, approval and distribution
+    B.add();B.h1(T("Revizyon kaydı","Revision record"),null,{noToc:true});
+    B.table([L2("Rev.","Rev."),L2("Tarih","Date"),L2("Bölüm","Chapter"),L2("Açıklama","Description"),L2("Onay","Approved")],[[info.rev,info.date,L2("Tümü","All"),m.revNote||L2("İlk yayın","First issue"),info.approved],["","","","",""],["","","","",""],["","","","",""],["","","","",""]],[.12,.16,.14,.38,.2]);
+    B.h2(T("Onay","Approval"),null,{noToc:true});B.need(36);{const bw=(B.CW-8)/3;[[L2("Hazırlayan","Prepared by"),m.preparedBy||""],[L2("Gözden geçiren","Reviewed by"),info.issued],[L2("Onaylayan","Approved by"),info.approved]].forEach(([l,v],k)=>{const bx=B.M+k*(bw+4);d.setDrawColor(...LINE);d.setLineWidth(.25);d.rect(bx,B.y,bw,32);d.setFillColor(...SOFT);d.rect(bx,B.y,bw,7,"F");B.font("bold",7.4,NAVY);d.text(l.toUpperCase(),bx+3,B.y+4.7);B.font("bold",8.6,INK);d.text(d.splitTextToSize(v,bw-6)[0]||"",bx+3,B.y+13);B.font("normal",6.6,MUT);d.text(L2("İmza","Signature"),bx+3,B.y+24);d.text(L2("Tarih","Date"),bx+3,B.y+29.5);d.setDrawColor(...LINE);d.line(bx+17,B.y+24,bx+bw-3,B.y+24);d.line(bx+17,B.y+29.5,bx+bw-3,B.y+29.5)});B.y+=40}
+    B.h2(T("Dağıtım listesi","Distribution list"),null,{noToc:true});
+    B.table([L2("Kopya","Copy"),L2("Elinde bulunduran","Holder"),L2("Yer","Location"),L2("Tür","Form")],[["01",L2("Kaptan","Master"),L2("Kaptan ofisi","Master's office"),L2("Basılı","Printed")],["02",L2("Vardiya zabiti","Officer of the watch"),L2("Köprüüstü","Bridge"),L2("Basılı","Printed")],["03",L2("Başmühendis","Chief Engineer"),L2("Makine kontrol odası","Engine control room"),L2("Basılı","Printed")],["04","DPA / CSO",m.company||L2("Şirket ofisi","Company office"),L2("Elektronik","Electronic")],["05",L2("Şirket IT","Company IT"),m.company||L2("Şirket ofisi","Company office"),L2("Elektronik","Electronic")]],[.12,.3,.36,.22]);
+    B.note(T("Bu el kitabı Cyber Genius uygulamasındaki gemi kayıtlarından üretilmiştir. Ekipman, ağ veya kontrol listesi bilgileri değiştiğinde el kitabı yeniden üretilir ve revizyon kaydına işlenir.","This manual is produced from the ship records in the Cyber Genius app. When equipment, network or checklist information changes, the manual is produced again and entered in the revision record."));
     // toc pages
     const tocPages=[];for(let i=0;i<tocCount;i++){B.add();tocPages.push(d.getNumberOfPages())}
     // definitions
     B.add();B.h1(T("Tanımlar","Definitions"));
-    B.table([L2("Terim","Term"),L2("Açıklama","Meaning")],MAN.defs.map(r=>[r[0],lang==="tr"?r[1]:lang==="en"?r[2]:r[1]+"\n"+r[2]]),[.3,.7],{sz:7.8});
+    B.table([L2("Terim","Term"),L2("Açıklama","Meaning")],MAN.defs.map((r,k)=>[lang==="tr"?DEF_TR[k]:lang==="en"?DEF_EN[k]:r[0],lang==="tr"?r[1]:lang==="en"?r[2]:r[1]+"\n"+r[2]]),[.3,.7],{sz:7.8});
     // 1 intro
     B.add();B.h1(T("Giriş","Introduction"),1);
     B.h2(T("Amaç ve kapsam","Purpose and scope"),"1.1");
@@ -1769,9 +1822,9 @@ function buildManual(s,lang){
       T("BIMCO ve diğerleri, Gemilerde Siber Güvenlik Kılavuzu, versiyon 5 (2024).","BIMCO et al., The Guidelines on Cyber Security Onboard Ships, version 5 (2024)."),T("OCIMF SIRE 2.0 Soru 7.5.1, RightShip RISQ 3.2 ve OCIMF TMSA 3 Element 13.","OCIMF SIRE 2.0 Question 7.5.1, RightShip RISQ 3.2 and OCIMF TMSA 3 Element 13."),
       ...(s.eu?[T("AB: Tüzük 725/2004, EMSA MARSEC Doc. 9209 ve NIS2 Direktifi (2022/2555).","EU: Regulation 725/2004, EMSA MARSEC Doc. 9209 and the NIS2 Directive (2022/2555).")]:[]),T("NIST Siber Güvenlik Çerçevesi 2.0.","NIST Cybersecurity Framework 2.0.")]);
     // 2 policy
-    B.h1(T("Siber güvenlik politikası","Cyber security policy"),2);
+    B.add();B.h1(T("Siber güvenlik politikası","Cyber security policy"),2);
     MAN.policy(co,s.name||"").forEach(p=>B.para(p));
-    B.y+=4;B.table([L2("Onaylayan","Approved by"),L2("İmza","Signature"),L2("Tarih","Date")],[[info.approved,"",info.date]],[.4,.35,.25]);
+    B.y+=4;B.table([L2("Onaylayan","Approved by"),L2("İmza","Signature"),L2("Tarih","Date")],[[info.approved,"\n\n",info.date]],[.4,.35,.25]);
     // 3 roles
     B.add();B.h1(T("Organizasyon, görev ve sorumluluklar","Organisation, roles and responsibilities"),3);
     MAN.roles.forEach((r,i)=>{B.h2(r[0],"3."+(i+1));B.bul(r[1])});
@@ -1779,7 +1832,7 @@ function buildManual(s,lang){
     B.table([L2("Görev","Role"),L2("Ad soyad","Name"),L2("İletişim","Contact")],[["DPA",m.dpa||"",m.dpaPhone||""],["CSO",m.cso||"",m.csoPhone||""],[L2("Şirket IT / Bilgi Güvenliği Yöneticisi","Company IT / Information Security Manager"),m.it||"",m.itPhone||""],[L2("Kaptan","Master"),m.master||"",""],[L2("Gemideki siber güvenlik sorumlusu","Cyber security officer on board"),m.cyberOfficer||"",""],[L2("Başmühendis / ETO","Chief Engineer / ETO"),m.eto||"",""]],[.42,.3,.28]);
     // 4 threats
     B.add();B.h1(T("Tehditleri tanımlama","Identifying threats"),4);
-    B.h2(T("Tehdit aktörleri","Threat actors"),"4.1");B.table([L2("Grup","Group"),L2("Amaç","Objective")],MAN.actors,[.38,.62]);
+    B.h2(T("Tehdit aktörleri","Threat actors"),"4.1");B.table([L2("Grup","Group"),L2("Amaç","Objective")],MAN.actors.map(r=>[splitTE(r[0],lang),splitTE(r[1],lang)]),[.38,.62]);
     B.h2(T("Saldırı türleri","Types of attack"),"4.2");MAN.threats.forEach(th=>{B.para(th[0],{b:true,sz:9.6});B.para(th[1])});
     B.h2(T("Bir siber saldırının aşamaları","Stages of a cyber attack"),"4.3");B.steps(MAN.stages);
     // 5 systems
@@ -1826,9 +1879,9 @@ function buildManual(s,lang){
     B.add();B.h1(T("Bildirim ve iletişim","Reporting and communication"),11);B.steps(MAN.report);if(s.eu)B.note(MAN.nis2);
     B.table([L2("Kime","To whom"),L2("Ad","Name"),L2("Telefon / e-posta","Phone / e-mail")],[["CSO",m.cso||"",m.csoPhone||""],["DPA",m.dpa||"",m.dpaPhone||""],[L2("Şirket IT","Company IT"),m.it||"",m.itPhone||""],[L2("Bayrak devleti","Flag State"),m.flagContact||"",""],[L2("Uydu sağlayıcı","Satellite provider"),m.sat||"",""]],[.3,.35,.35]);
     // 12 recovery
-    B.h1(T("Kurtarma ve olay araştırması","Recovery and investigation"),12);B.bul(MAN.recover);
+    B.add();B.h1(T("Kurtarma ve olay araştırması","Recovery and investigation"),12);B.bul(MAN.recover);
     // 13 review
-    B.h1(T("Tatbikat, denetim ve gözden geçirme","Drills, audits and review"),13);B.bul(MAN.review);
+    B.add();B.h1(T("Tatbikat, denetim ve gözden geçirme","Drills, audits and review"),13);B.bul(MAN.review);
     const sc=score(s.id);const rs=readyScore(s.id,"sire"),rr=readyScore(s.id,"risq");
     B.kv([[L2("Kontrol listesi uyumu","Checklist compliance"),`${sc.pct}% (${sc.ok} ${L2("evet","yes")}, ${sc.part} ${L2("kısmen","partly")}, ${sc.no} ${L2("hayır","no")}, ${sc.open} ${L2("cevaplanmadı","not answered")})`],...regsFor(s).map(k=>[REGIMES[k].label+" "+L2("hazırlık","readiness"),readyScore(s.id,k).pct+"%"]),[L2("Gecikmiş rutin kontroller","Overdue routine checks"),String(routineSummary(s.id).over)]],.42);
     // annexes
@@ -1846,10 +1899,10 @@ function buildManual(s,lang){
     B.add();B.h1(T("Ek F — Siber güvenlik eğitim kaydı","Annex F — Cyber security training record"));
     B.table([L2("Ad soyad","Name"),L2("Rütbe","Rank"),L2("Eğitim","Training"),L2("Tarih","Date"),L2("Geçerlilik","Valid until"),L2("İmza","Signature")],Array.from({length:16},()=>["","","","","",""]),[.22,.13,.25,.13,.13,.14]);
     B.add();B.h1(T("Ek G — Kural ve kılavuz çapraz referansı","Annex G — Cross-reference to rules and guidance"));
-    B.table([L2("Kural / kılavuz","Rule / guidance"),L2("Bölüm","Chapter")],MAN.xref,[.7,.3]);
+    B.table([L2("Kural / kılavuz","Rule / guidance"),L2("Bölüm","Chapter")],MAN.xref.map(r=>[r[0],lang==="en"?r[1].replace("Ek ","Annex "):lang==="both"?r[1].replace("Ek ","Ek/Annex "):r[1]]),[.7,.3]);
     return {B,tocPages};
   };
-  const first=run(1);const n=first.B.toc.length;const need=Math.max(1,Math.ceil(n/38));
+  const first=run(1);const need=first.B.tocNeed();
   const fin=need===1?first:run(need);
   return fin.B.finish(fin.tocPages);
 }
@@ -1903,11 +1956,11 @@ function bindHelp(){
 }
 
 /* ================== MANUALS PAGE ================== */
-const MANF=[["company","Company name","e.g. ABC Shipmanagement"],["preparedBy","Prepared by","Name(s) or department"],["issuedBy","Issued by","D.P.A."],["approvedBy","Approved by","General Manager"],["rev","Revision","Rev.00"],["date","Issue date",""],["revNote","Revision note","First issue"],["callSign","Call sign",""],["classSoc","Class society",""],["built","Year built",""],["dpa","DPA name",""],["dpaPhone","DPA phone / e-mail",""],["cso","CSO name",""],["csoPhone","CSO phone / e-mail",""],["it","Company IT / Information Security Manager",""],["itPhone","IT phone / e-mail (24/7)",""],["master","Master",""],["cyberOfficer","Cyber security officer on board","e.g. Chief Officer"],["eto","Chief Engineer / ETO",""],["sat","Satellite provider and phone",""],["flagContact","Flag State contact",""]];
+const MANF=[["company","Company name","e.g. ABC Shipmanagement"],["docNo","Document number","e.g. CSM-01 (default: CSM-IMO)"],["preparedBy","Prepared by","Name(s) or department"],["issuedBy","Issued by","D.P.A."],["approvedBy","Approved by","General Manager"],["rev","Revision","Rev.00"],["date","Issue date",""],["revNote","Revision note","First issue"],["callSign","Call sign",""],["classSoc","Class society",""],["built","Year built",""],["dpa","DPA name",""],["dpaPhone","DPA phone / e-mail",""],["cso","CSO name",""],["csoPhone","CSO phone / e-mail",""],["it","Company IT / Information Security Manager",""],["itPhone","IT phone / e-mail (24/7)",""],["master","Master",""],["cyberOfficer","Cyber security officer on board","e.g. Chief Officer"],["eto","Chief Engineer / ETO",""],["sat","Satellite provider and phone",""],["flagContact","Flag State contact",""]];
 function vManuals(){
   if(!state.ships.length)return `<div class="head"><div><h1>Manuals</h1></div></div>`+noShips();
   const s=state.ships.find(x=>x.id===ui.mnlShip)||state.ships[0];ui.mnlShip=s.id;const m=s.man||{};
-  const chapters=["Revisions and contents","Definitions","1 Introduction and ship particulars","2 Cyber security policy","3 Organisation, roles and responsible persons","4 Identifying threats (DoS, DDoS, MITM, IP spoofing, flooding, ransomware, GNSS…)","5 Systems on board — this ship's equipment inventory","6 Network architecture — this ship's diagram with firewall and proxy recommendations","7 Technical protection measures","8 Procedural protection measures","9 Detection and routine checks — with last done dates","10 Contingency and response plans — 7 incident types","11 Reporting and communication"+(s.eu?" (incl. NIS2)":""),"12 Recovery and investigation","13 Drills, audits and review — with current checklist and readiness scores","Annexes A–G: contacts, incident report form, USB log, remote access log, software update record, training record, cross-reference"];
+  const chapters=["Cover, revision record, approval and distribution, contents","Definitions","1 Introduction and ship particulars","2 Cyber security policy","3 Organisation, roles and responsible persons","4 Identifying threats (DoS, DDoS, MITM, IP spoofing, flooding, ransomware, GNSS…)","5 Systems on board — this ship's equipment inventory","6 Network architecture — this ship's diagram with firewall and proxy recommendations","7 Technical protection measures","8 Procedural protection measures","9 Detection and routine checks — with last done dates","10 Contingency and response plans — 7 incident types","11 Reporting and communication"+(s.eu?" (incl. NIS2)":""),"12 Recovery and investigation","13 Drills, audits and review — with current checklist and readiness scores","Annexes A–G: contacts, incident report form, USB log, remote access log, software update record, training record, cross-reference"];
   return `<div class="head"><div><h1>Manuals</h1><p>Create the ship's own Cyber Security Manual as a PDF, in the format of a controlled company manual, from the information already in this app. The user guide of the app is on the <a href="#help">How to use</a> page.</p></div></div>
     <section class="block"><h2><span class="q">1</span> Ship</h2><label class="f" style="max-width:360px">Ship<select id="mn_ship">${state.ships.map(x=>`<option value="${x.id}" ${x.id===s.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
       <div class="row"><span class="pill ${(s.equipment||[]).length?"ok":"warn"}">${(s.equipment||[]).length} equipment items</span><span class="pill ${s.network?"ok":"warn"}">${s.network?"Network diagram ready":"No network diagram yet"}</span><span class="pill">${score(s.id).pct}% checklist</span></div>
