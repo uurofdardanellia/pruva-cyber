@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Step-by-step cyber emergency guide for seafarers">
 <title>Cyber Genius</title>
-<meta name="claude:search" content="A cyber safety app for ships written for seafarers. Crew follow numbered emergency steps for ransomware, GPS jamming, DoS and other attacks, keep routine checks, answer a 118-question checklist, prepare for SIRE 2.0, RightShip and TMSA cyber questions, file incident reports, draw the ship network with firewall advice, and print a ship-specific cyber security manual. Sea-blue menu, chart-like banners, white sheets.">
+<meta name="claude:search" content="A cyber safety app for ships written for seafarers. Crew follow numbered emergency steps for ransomware, GPS jamming, DoS and other attacks, keep routine checks, answer a checklist of 118+ questions that changes with ship type, prepare for SIRE 2.0, RightShip and TMSA cyber questions, file incident reports, draw the ship network with firewall advice, and print a ship-specific cyber security manual. Sea-blue menu, chart-like banners, white sheets.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -1004,10 +1004,37 @@ const HOWTO={
     bad:"Fix the procedure or train the crew before the next voyage."},
   y_recover:{how:["Agree a date with the maker or company IT.","Choose one important system, for example the loading computer.","Reinstall it from its backup or clean copy — in port, or on spare equipment.","Check that it works and the settings are correct (for the loading computer: run the test conditions).","Write how long it took."]},
   y_ssa:{how:["The company reviews the Ship Security Assessment for cyber risks.","It reviews this year's incidents from this app.","It updates the incident plan and this checklist.","It reviews the network diagram and its firewall and proxy recommendations.","It sends the updated documents to the ship."]}
+  ,d_locks:{how:["Walk past the server room and the network cabinets on the bridge, in the ECR and in the office.","Try each door and cabinet: it must be locked.","Check the keys are where they should be."],bad:"Lock it and tell the SSO. If something inside looks changed (new box, loose cable), take a photo and do not touch it."}
+  ,d_desk:{how:["Look at the bridge, ECR, cargo control and office computers.","No passwords on notes or stuck to screens.","Screens are locked when nobody is using them.","No phones charging from the computers, no personal use."],bad:"Remove the note and tell the user. A password that was written down must be changed."}
+  ,d_wifi:{how:["On your phone, open the Wi-Fi settings and look at the list of networks.","Know the names of the ship's real networks.","Look for a network with a similar name (for example \"Ship-Crew\" and \"Ship_Crew\") or an open network that should not be there."],bad:"Do not connect to it. Tell the ETO and SSO — it may be a fake access point.",guide:"mitm"}
+  ,w_ecdis:{how:["Download the weekly ENC corrections from the approved service.","If a USB stick is used, scan it on the scanning computer first.","Load the update on the ECDIS following the maker's procedure.","Check the ECDIS shows the new update and no errors.","Write it in the chart correction log."],bad:"If the update fails or shows errors, use the backup ECDIS or paper charts and contact the chart provider."}
+  ,w_usbscan:{how:["Connect the scanning computer to the internet only for the update, if that is the procedure.","Update the antivirus.","Scan a known clean USB stick to see that scanning works.","Write the date in the USB log."],bad:"Do not use it to clear USB sticks until it works again. Tell company IT."}
+  ,w_ports:{how:["Look at the USB and network (RJ-45) ports on the ECDIS, radar, ECR and cargo control computers.","Each unused port should have a lock or blocker.","Check none has been forced open."],bad:"Fit a new lock from the spares and tell the SSO. If a lock was forced, take a photo and report it."}
+  ,w_offline:{how:["Check last night's backup finished.","Unplug the external backup disk.","Label it with the date and keep it locked away — or swap it with the second disk."],bad:"If there is no second disk or the backup fails, tell company IT."}
+  ,w_wifiap:{how:["Ask the ETO to open the router or Wi-Fi controller page.","Open the list of connected devices.","Compare with known devices (crew phones, ship laptops)."],bad:"Block or disconnect devices nobody knows, and tell the SSO.",guide:"mitm"}
+  ,m_admins:{how:["Open the list of user accounts on each ship computer, or ask company IT for it.","Mark which accounts are administrators.","Only senior officers and company IT should have administrator rights.","Write the result."],bad:"Ask company IT to remove administrator rights that are not needed."}
+  ,m_software:{how:["On each office and bridge computer open the list of installed programs (on Windows: Settings → Apps).","Look for games, file-sharing programs, browser add-ons or remote tools nobody approved.","Write down what you find."],bad:"Do not remove programs from ship-control computers yourself — ask company IT or the maker."}
+  ,m_remotelog:{how:["Open the remote access log.","Check each session this month: date, company, system, who approved it, start and end time.","Check the remote access box is switched off now."],bad:"Any session without approval must be reported to the company at once.",guide:"mitm"}
+  ,m_usblog:{how:["Open the USB log.","Check that each entry says the stick was scanned and shows the result.","Check entries are signed."],bad:"Remind the person who missed it. If an unscanned stick was used on a ship-control computer, tell the company IT."}
+  ,m_contacts:{how:["Take the paper contact list from the bridge.","Check each number: CSO, DPA, company IT, ECDIS maker, engine automation maker, satellite provider.","Correct and reprint it if anything changed (Manuals → Annex A)."]}
+  ,m_plans:{how:["Check the paper cyber contingency plans are on the bridge and in the ECR.","Check the revision on the cover is the latest one.","Check the crew know where they are."],bad:"Print the latest version from Manuals or Emergency guide → Save as PDF."}
+  ,m_oldsw:{how:["Open Ships & equipment.","Look for yellow labels (6 months without update) and red labels (12 months).","Ask company IT or the maker whether security updates exist for those systems."]}
+  ,m_firewall:{how:["Send a short message to company IT asking for the firewall summary of the month.","Ask: was unusual traffic blocked? Is any action needed on board?","Write the answer in the routine check note."]}
+  ,q_tabletop:{how:["Choose one situation from the emergency guide (for example ransomware or GPS jamming).","Sit with the officers for about 20 minutes.","Read the steps aloud. Each person says what they would do.","Write down what was unclear and send it to the company."]}
+  ,q_netdiagram:{how:["Open the network diagram in Ships & equipment.","Walk the network cabinets with the ETO.","Compare networks, connections and equipment with what you see.","Update the diagram in the app and add a new photo of the cabinet."]}
+  ,q_vuln:{how:["Company IT checks security warnings from the makers of the ship's systems (ECDIS, engine automation, satellite router).","It decides which updates are needed and plans them with the ship.","Updates are recorded in Ships & equipment → Record update."]}
+  ,q_phish:{how:["Company IT sends a harmless fake e-mail to the ship and the office.","Results are shared without names or blame.","The next safety meeting talks about how to recognise such e-mails."]}
+  ,q_checklist:{how:["Open Ship checklist. Filter \"Answered No or Partly\" and fix what you can.","Open Inspection readiness. Update the status and evidence of each item.","Add new photos where useful."]}
+  ,q_disposal:{how:["List computers, disks and USB sticks taken off the ship in the last three months.","For each, check the data was wiped or the disk destroyed.","Check it is written in the disposal record."],bad:"If a disk left the ship without wiping, tell company IT."}
+  ,y_firewall:{how:["Company IT exports and reviews all firewall rules.","Rules that are not needed are removed.","Passwords of routers, switches, firewalls and access points are changed.","The settings are backed up."]}
+  ,y_assess:{how:["The company books an outside expert (class society or specialist firm).","The expert checks networks, systems and procedures on board and in the office.","Findings are added to the Ship checklist and fixed."]}
+  ,y_manual:{how:["Open Manuals and update the details (people, revision, date).","Create the manual PDF.","Print it, sign the policy page and replace the old paper copies on the bridge and in the ECR."]}
+  ,y_class:{how:["Print the equipment list and the software update records from this app.","Collect the remote access and visitor records.","Have the approved Ship Cyber Security and Resilience Programme ready for the surveyor."]}
+  ,y_audit:{how:["The internal ISM audit includes cyber questions (use Ship checklist).","The auditor also checks behaviour: passwords, USB, screens, Wi-Fi.","Findings are recorded and closed."]}
 };
 
 /* ================== ROUTINE CHECKS (daily / weekly / monthly / yearly) ================== */
-const FREQ={daily:{label:"Daily",win:0},weekly:{label:"Weekly",win:2},monthly:{label:"Monthly",win:5},yearly:{label:"Yearly",win:30}};
+const FREQ={daily:{label:"Daily",win:0},weekly:{label:"Weekly",win:2},monthly:{label:"Monthly",win:5},quarterly:{label:"Every 3 months",win:10},yearly:{label:"Yearly",win:30}};
 const ROUTINE=[
   {id:"d_gps",f:"daily",t:"Compare the GPS position with radar or a visual fix",h:"Once every watch, check that the GPS position on the ECDIS matches the radar picture or a visual bearing. Write any difference in the log book.",who:"Officer of the watch",ref:"MSC-FAL 3.5.4 Detect; NIST DE.CM-01"},
   {id:"d_usb",f:"daily",t:"Check for unknown USB sticks or devices",h:"Look at the bridge, engine control room and cargo control computers. Nothing should be plugged in that you do not know. Remove and report anything unknown.",who:"Officer of the watch / ETO",ref:"EMSA Annex A (removable media); MSC-FAL 3.5.3.5"},
@@ -1027,10 +1054,37 @@ const ROUTINE=[
   {id:"y_manual",f:"yearly",t:"Test manual control of engine and power",h:"Practise running the main engine, steering and generators by hand or from the local panel, as if the computers had failed.",who:"Chief Engineer",ref:"UR E26 Respond"},
   {id:"y_recover",f:"yearly",t:"Test full recovery of an important system",h:"Together with the maker or company IT, test that one important system (for example the loading computer) can be reinstalled from its backup.",who:"Chief Engineer + company IT",ref:"UR E26 Recover; MSC-FAL 3.5.6"},
   {id:"y_ssa",f:"yearly",t:"Company reviews the cyber risks and plans",h:"The company checks the Ship Security Assessment, the incident plan and this checklist, and updates them after any incidents.",who:"Company (CSO / DPA)",ref:"EMSA 3.1.1; MSC-FAL 3.5.3.9; NIS2 Art. 21(2)(f)"}
+  ,{id:"d_locks",f:"daily",t:"Check that server rooms and network cabinets are locked",h:"Walk past the server room, the network cabinets on the bridge, in the ECR and the office. Doors and cabinets must be locked.",who:"Officer of the watch / Engineer of the watch",ref:"SIRE 2.0 Q7.5.1; UR E26 4.2.4.3.1"}
+  ,{id:"d_desk",f:"daily",t:"Check workstations: no password notes, screens locked, no personal use",h:"Look at the bridge, ECR, cargo control and office computers. No passwords on notes, screens locked when nobody is there, no phones charging from them.",who:"Officer of the watch",ref:"SIRE 2.0 Q7.5.1; TMSA 13.2.4"}
+  ,{id:"d_wifi",f:"daily",t:"Look for strange Wi-Fi networks",h:"On a phone, look at the list of Wi-Fi networks. A network with a name like the ship's, that is not the ship's, can be a fake access point.",who:"Officer of the watch",ref:"UR E26 4.2.5; BIMCO 7.2"}
+  ,{id:"w_ecdis",f:"weekly",t:"Apply ENC and ECDIS updates safely and record them",h:"Load the weekly chart corrections only from the approved service, using a USB stick that has been scanned, or through the approved link. Write it in the chart correction log.",who:"Navigating officer",ref:"RightShip 3.18; SOLAS V/19"}
+  ,{id:"w_usbscan",f:"weekly",t:"Update and test the USB scanning computer",h:"Update the antivirus on the scanning computer and check that it still scans a USB stick.",who:"SSO / cyber officer",ref:"SIRE 2.0 Q7.5.1; RightShip 12.8"}
+  ,{id:"w_ports",f:"weekly",t:"Check the USB and network port locks",h:"Check the USB and RJ-45 port locks on the ECDIS, radar, ECR and cargo control computers. Replace any missing lock.",who:"SSO / ETO",ref:"RightShip 12.8; SIRE 2.0 Q7.5.1"}
+  ,{id:"w_offline",f:"weekly",t:"Change or unplug the offline backup disk",h:"After the backup, unplug the external backup disk and keep it in a locked place, or swap it with the second disk.",who:"SSO",ref:"BIMCO 10.4; NIST PR.DS-11"}
+  ,{id:"w_wifiap",f:"weekly",t:"Check who is connected to the ship's Wi-Fi",h:"Ask the ETO to open the Wi-Fi or router list of connected devices. Look for devices nobody knows.",who:"ETO",ref:"UR E26 4.2.5; MCAAG"}
+  ,{id:"m_admins",f:"monthly",t:"Check who has administrator accounts",h:"List the administrator accounts on the ship's computers. Only senior officers and company IT should have them.",who:"SSO + company IT",ref:"SIRE 2.0 Q7.5.1; UR E26 4.2.4.3.6"}
+  ,{id:"m_software",f:"monthly",t:"Look for programs that should not be installed",h:"On each office and bridge computer, open the list of installed programs. Games, file sharing or remote tools that nobody approved must be removed.",who:"SSO",ref:"TMSA 13.2.4; BIMCO 7.2"}
+  ,{id:"m_remotelog",f:"monthly",t:"Review the remote access log",h:"Check that every remote session this month was approved, has a start and end time, and that remote access is off now.",who:"Master / SSO",ref:"SIRE 2.0 Q7.5.1; UR E26 4.2.6"}
+  ,{id:"m_usblog",f:"monthly",t:"Review the USB log",h:"Check that each USB use was scanned first and signed. Talk to anyone who missed it.",who:"SSO",ref:"BIMCO 7.3; UR E26 4.2.4.3.4"}
+  ,{id:"m_contacts",f:"monthly",t:"Check the paper contact list",h:"Check the phone numbers of the CSO, company IT, the main makers and the satellite provider on the paper list on the bridge. Correct them if they changed.",who:"Master",ref:"SIRE 2.0 Q7.5.1"}
+  ,{id:"m_plans",f:"monthly",t:"Check the paper contingency plans",h:"Check that the paper cyber contingency plans are on the bridge and in the ECR, and are the latest revision.",who:"Master / Chief Engineer",ref:"SIRE 2.0 Q7.5.1; BIMCO 9"}
+  ,{id:"m_oldsw",f:"monthly",t:"Check for equipment without recent software updates",h:"In Ships & equipment, look for yellow or red labels (no update for 6 or 12 months). Ask the company or the maker whether updates exist.",who:"Chief Engineer / ETO",ref:"UR E26 §5.3; UR E27 §5"}
+  ,{id:"m_firewall",f:"monthly",t:"Ask IT for the firewall summary",h:"Ask company IT whether the firewall blocked unusual traffic this month and whether anything needs action on board.",who:"SSO + company IT",ref:"UR E26 4.3.1; BIMCO 8"}
+  ,{id:"q_tabletop",f:"quarterly",t:"Short table-top exercise with the officers",h:"Pick one situation from the emergency guide. Sit with the officers for 20 minutes and talk through the steps: who does what, who calls whom.",who:"Master / SSO",ref:"EMSA 3.2.6; ISM 8"}
+  ,{id:"q_netdiagram",f:"quarterly",t:"Compare the network diagram with the real ship",h:"Walk the network cabinets with the ETO and compare with the network diagram in this app. Update it.",who:"ETO / SSO",ref:"UR E26 4.2.1; BIMCO Annex 3"}
+  ,{id:"q_vuln",f:"quarterly",t:"Company checks maker security warnings",h:"The company checks security warnings from the makers of the ship's systems and plans the updates.",who:"Company IT",ref:"UR E26 4.1.1.2; UR E27 §5"}
+  ,{id:"q_phish",f:"quarterly",t:"Phishing test e-mail",h:"The company sends a harmless fake e-mail to the ship and the office. Results are shared and discussed, without blaming anyone.",who:"Company IT",ref:"TMSA 13.2.4"}
+  ,{id:"q_checklist",f:"quarterly",t:"Review the ship checklist and inspection readiness",h:"Open Ship checklist and Inspection readiness. Update answers and evidence that changed, and fix the No answers.",who:"Master / SSO + company",ref:"SIRE 2.0 Q7.5.1; RightShip 12.7"}
+  ,{id:"q_disposal",f:"quarterly",t:"Check that old computers and disks were wiped",h:"For every computer, disk or USB stick taken off the ship, check the data was wiped or the disk destroyed, and that it was recorded.",who:"SSO",ref:"SIRE 2.0 Q7.5.1; BIMCO 7.3"}
+  ,{id:"y_firewall",f:"yearly",t:"Full firewall and network device review",h:"Company IT reviews all firewall rules, removes those not needed, and changes the passwords of routers, switches and access points.",who:"Company IT",ref:"UR E26 4.2.2; MCAAG"}
+  ,{id:"y_assess",f:"yearly",t:"Outside cyber assessment",h:"An outside expert (class society or specialist firm) checks the ship's networks and procedures.",who:"Company",ref:"RightShip 12.7; TMSA 13.4.1"}
+  ,{id:"y_manual",f:"yearly",t:"Issue a new revision of the Cyber Security Manual",h:"In Manuals, update the details, create the manual again with a new revision number, sign it and replace the paper copies.",who:"Company (DPA) + Master",ref:"TMSA 13.3.2; MSC-FAL 3.5.3.9"}
+  ,{id:"y_class",f:"yearly",t:"Prepare cyber records for the class annual survey (UR E26 ships)",h:"Have ready: updated equipment list, software change records, access records and the approved programme.",who:"Chief Engineer + company",ref:"IACS UR E26 §5.3"}
+  ,{id:"y_audit",f:"yearly",t:"Internal audit includes cyber security",h:"The internal ISM audit checks the cyber rules on board, including how people behave (passwords, USB, screens).",who:"Company (DPA)",ref:"TMSA 13.3.3; ISM 12"}
 ];
 const dayStr=d=>{const x=new Date(d);return new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const todayStr=()=>dayStr(new Date());
-function addPeriod(ds,f){const d=new Date(ds+"T12:00:00");if(f==="daily")d.setDate(d.getDate()+1);else if(f==="weekly")d.setDate(d.getDate()+7);else if(f==="monthly")d.setMonth(d.getMonth()+1);else d.setFullYear(d.getFullYear()+1);return dayStr(d)}
+function addPeriod(ds,f){const d=new Date(ds+"T12:00:00");if(f==="daily")d.setDate(d.getDate()+1);else if(f==="weekly")d.setDate(d.getDate()+7);else if(f==="monthly")d.setMonth(d.getMonth()+1);else if(f==="quarterly")d.setMonth(d.getMonth()+3);else d.setFullYear(d.getFullYear()+1);return dayStr(d)}
 const daysBetween=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5);
 function taskStatus(shipId,task){
   const rec=((state.routine[shipId]||{}).last||{})[task.id];const today=todayStr();
@@ -1458,19 +1512,21 @@ const READY=[
   {r:"tmsa",id:"t9",q:"KPI 13.4.3–13.4.5",t:"Ships get better security and monitoring equipment; improvements go into refits and new builds",look:"Enhanced monitoring equipment; security in refit and new-build specifications; trials of new security technology.",ask:"Show specifications and projects.",neg:"—",links:["Y1","Y2"]}
 ];
 const RSTAT={"":["Not checked",""],ok:["Ready","ok"],part:["Partly","warn"],no:["Not ready","bad"],na:["Not relevant",""]};
+function readyItems(shipId,reg){const s=state.ships.find(x=>x.id===shipId);return READY.filter(x=>x.r===reg&&fitsType(x,s))}
+function regsFor(s){return STYPES[shipKind(s)].regs}
 function readyOf(id){return (state.ready[id]||{}).answers||{}}
-function readyScore(shipId,reg){const a=readyOf(shipId);const it=READY.filter(x=>x.r===reg);let n=0,p=0,open=0;const c={ok:0,part:0,no:0};
+function readyScore(shipId,reg){const a=readyOf(shipId);const it=readyItems(shipId,reg);let n=0,p=0,open=0;const c={ok:0,part:0,no:0};
   it.forEach(x=>{const s=a[x.id]?.status;if(!s){open++;return}if(s==="na")return;n++;c[s]=(c[s]||0)+1;p+=s==="ok"?1:s==="part"?.5:0});return {pct:(n+open)?Math.round(p/(n+open)*100):0,n,open,total:it.length,...c}}
 function vReady(){
   if(!state.ships.length)return `<div class="head"><div><h1>Inspection readiness</h1></div></div>`+noShips();
-  const s=state.ships.find(x=>x.id===ui.rdShip)||state.ships[0];ui.rdShip=s.id;const reg=REGIMES[ui.rdReg]?ui.rdReg:(s.type&&/bulk|dry/i.test(s.type)?"risq":"sire");ui.rdReg=reg;
+  const s=state.ships.find(x=>x.id===ui.rdShip)||state.ships[0];ui.rdShip=s.id;const kind=shipKind(s),regs=regsFor(s),tabs=(ui.rdAll||!regs.length)?Object.keys(REGIMES):regs;const reg=tabs.includes(ui.rdReg)?ui.rdReg:tabs[0];ui.rdReg=reg;
   const a=readyOf(s.id);const ca=(state.checks[s.id]||{}).answers||{};const R=REGIMES[reg];const sc=readyScore(s.id,reg);
-  const items=READY.filter(x=>x.r===reg);
+  const items=readyItems(s.id,reg);const typeNote=regs.length?`<div class="notice small"><b>Ship type: ${esc(STYPES[kind].label)}.</b> Inspections that apply: ${regs.map(k=>REGIMES[k].label).join(" and ")}. Items only for this ship type are marked “This ship type”. <a href="#" id="rdAll">${ui.rdAll?"Show only these":"Show all inspections"}</a></div>`:`<div class="notice small"><b>Ship type: ${esc(STYPES[kind].label)}.</b> SIRE 2.0 and RightShip do not normally inspect this ship type. Use the <a href="#kontrol">Ship checklist</a> and class rules (IACS UR E26) to prepare for audits. The inspections below are shown for reference.</div>`;
   return `<div class="head"><div><h1>Inspection readiness</h1><p>Get ready for SIRE 2.0, RightShip and TMSA cyber questions. For each item: read what the inspector looks for, prepare what to show, then mark it Ready. Photos of locks, logs and posters can be added as proof.</p></div></div>
     <section class="block"><div class="row" style="justify-content:space-between;align-items:flex-end;gap:14px">
       <label class="f" style="min-width:220px">Ship<select id="rd_ship">${state.ships.map(x=>`<option value="${x.id}" ${x.id===s.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
-      <div class="seg" role="tablist" aria-label="Inspection">${Object.entries(REGIMES).map(([k,v])=>`<button type="button" role="tab" aria-pressed="${k===reg}" data-rdreg="${k}">${v.label} <span class="muted small">${readyScore(s.id,k).pct}%</span></button>`).join("")}</div></div>
-      <div><b>${esc(R.long)}</b><div class="muted small">${esc(R.who)}</div></div>
+      <div class="seg" role="tablist" aria-label="Inspection">${tabs.map(k=>[k,REGIMES[k]]).map(([k,v])=>`<button type="button" role="tab" aria-pressed="${k===reg}" data-rdreg="${k}">${v.label} <span class="muted small">${readyScore(s.id,k).pct}%</span></button>`).join("")}</div></div>
+      ${typeNote}<div><b>${esc(R.long)}</b><div class="muted small">${esc(R.who)}</div></div>
       <p style="margin:0;max-width:80ch">${esc(R.intro)}</p>
       <div class="row"><span class="pill ok">${sc.ok||0} ready</span><span class="pill warn">${sc.part||0} partly</span><span class="pill bad">${sc.no||0} not ready</span><span class="pill">${sc.open} not checked</span><b style="margin-left:auto">${sc.pct}% ready</b></div>
       <div class="progress"><i style="width:${sc.pct}%"></i></div>
@@ -1478,7 +1534,7 @@ function vReady(){
     <section class="block"><h2>${esc(R.label)} items</h2><ol class="rdlist">${items.map((x,i)=>{const r=a[x.id]||{};const op=ui.rdOpen[x.id];
       const rel=x.links.map(id=>{const c=CONTROLS.find(c=>c.id===id);if(!c)return"";const st=ca[id]?.status;return `<span class="pill ${st?STATUS[st][1]:""}" title="${esc(c.q)}">${id}: ${st?STATUS[st][0]:"not answered"}</span>`}).join("");
       return `<li class="rditem rd-${r.status||"open"}"><div class="rdnum">${i+1}</div><div class="rdmain">
-        <button type="button" class="rdtitle" data-rdopen="${x.id}" aria-expanded="${!!op}"><span class="ref">${esc(R.label)} ${esc(x.q)}</span> ${esc(x.t)}</button>
+        <button type="button" class="rdtitle" data-rdopen="${x.id}" aria-expanded="${!!op}"><span class="ref">${esc(R.label)} ${esc(x.q)}</span> ${esc(x.t)}${x.types?' <span class="pill">This ship type</span>':""}</button>
         <div class="seg ans" role="radiogroup" aria-label="Status">${["ok","part","no","na"].map(k=>`<button type="button" role="radio" aria-checked="${r.status===k}" class="a-${k}" data-rdans="${x.id}:${k}">${RSTAT[k][0]}</button>`).join("")}</div>
         ${op?`<div class="rddetail"><div><b>The inspector looks for:</b> ${esc(x.look)}</div><div><b>Be ready to show or say:</b> ${esc(x.ask)}</div>${x.neg&&x.neg!=="—"?`<div class="notice warn small"><b>Observation is likely if:</b> ${esc(x.neg)}</div>`:""}
           <div class="row" style="gap:6px"><span class="muted small">Related checklist answers:</span>${rel}</div></div>`:`<button type="button" class="btn small ghost howlink" data-rdopen="${x.id}">What the inspector looks for ›</button>`}
@@ -1489,7 +1545,7 @@ function vReady(){
 function readyText(shipId,reg){
   const s=state.ships.find(x=>x.id===shipId);const a=readyOf(shipId);const R=REGIMES[reg];const sc=readyScore(shipId,reg);
   let t=`${R.long.toUpperCase()}\nReadiness — ${s.name} (IMO ${s.imo||"-"})\nDate: ${todayStr()}  ·  ${sc.pct}% ready  ·  Ready ${sc.ok||0} · Partly ${sc.part||0} · Not ready ${sc.no||0} · Not checked ${sc.open}\n`;
-  READY.filter(x=>x.r===reg).forEach((x,i)=>{const r=a[x.id]||{};t+=`\n${i+1}. [${RSTAT[r.status||""][0]}] ${R.label} ${x.q} — ${x.t}\n   Inspector looks for: ${x.look}\n   Be ready to: ${x.ask}\n   Evidence: ${r.ev||"-"}${(r.photos||[]).length?` (+${r.photos.length} photo)`:""}\n`});
+  readyItems(shipId,reg).forEach((x,i)=>{const r=a[x.id]||{};t+=`\n${i+1}. [${RSTAT[r.status||""][0]}] ${R.label} ${x.q} — ${x.t}\n   Inspector looks for: ${x.look}\n   Be ready to: ${x.ask}\n   Evidence: ${r.ev||"-"}${(r.photos||[]).length?` (+${r.photos.length} photo)`:""}\n`});
   return t;
 }
 function bindReady(){
@@ -1497,6 +1553,7 @@ function bindReady(){
   const s=state.ships.find(x=>x.id===ui.rdShip)||state.ships[0];if(!s)return;
   const upd=(id,patch)=>{const cur=state.ready[s.id]||{answers:{}};const a={...(cur.answers||{})};a[id]={...(a[id]||{}),...patch,at:new Date().toISOString(),by:role};put("ready",s.id,{ship:s.id,answers:a})};
   const sh=$("#rd_ship");sh&&sh.addEventListener("change",e=>{ui.rdShip=e.target.value;keepUI();render()});
+  {const ra=$("#rdAll");ra&&ra.addEventListener("click",e=>{e.preventDefault();ui.rdAll=!ui.rdAll;render()})}
   on("[data-rdreg]","click",e=>{ui.rdReg=e.currentTarget.dataset.rdreg;keepUI();render()});
   on("[data-rdopen]","click",e=>{const id=e.currentTarget.dataset.rdopen;ui.rdOpen[id]=!ui.rdOpen[id];render()});
   on("[data-rdans]","click",e=>{const [id,k]=e.currentTarget.dataset.rdans.split(":");upd(id,{status:k})});
@@ -1738,6 +1795,7 @@ function buildManual(s,lang){
     const old=eqs.filter(e=>{const a=ageDays(e.updated);return a===null||a>180});
     if(old.length){B.note(T(`6 aydan uzun süredir güncellenmemiş veya güncelleme tarihi bilinmeyen ekipman: ${old.map(e=>e.name).join(", ")}.`,`Equipment not updated for more than 6 months, or with unknown update date: ${old.map(e=>e.name).join(", ")}.`))}
     B.h2(T("Yaygın zafiyetler","Common vulnerabilities"),"5.3");B.bul(MAN.vulns);
+    {const k=shipKind(s);B.h2(T("Gemi tipine özel sistemler","Ship-type specific systems"),"5.4");B.para(T(`Gemi tipi: ${STYPES[k].label}. Bu tipe özel aşağıdaki sistemler ve önlemler bu manuelin parçasıdır.`,`Ship type: ${STYPES[k].label}. The following systems and measures specific to this type are part of this manual.`));B.bul(TYPE_MAN[k]||[T("Bu gemi tipi için ek özel sistem tanımlanmamıştır; genel önlemler uygulanır.","No additional type-specific systems are defined for this ship type; the general measures apply.")])}
     // 6 network
     B.add();B.h1(T("Ağ yapısı","Network architecture"),6);
     if(s.network){const Z={};s.network.zones.forEach(z=>Z[z.id]=z);
@@ -1772,7 +1830,7 @@ function buildManual(s,lang){
     // 13 review
     B.h1(T("Tatbikat, denetim ve gözden geçirme","Drills, audits and review"),13);B.bul(MAN.review);
     const sc=score(s.id);const rs=readyScore(s.id,"sire"),rr=readyScore(s.id,"risq");
-    B.kv([[L2("Kontrol listesi uyumu","Checklist compliance"),`${sc.pct}% (${sc.ok} ${L2("evet","yes")}, ${sc.part} ${L2("kısmen","partly")}, ${sc.no} ${L2("hayır","no")}, ${sc.open} ${L2("cevaplanmadı","not answered")})`],["SIRE 2.0 "+L2("hazırlık","readiness"),rs.pct+"%"],["RightShip "+L2("hazırlık","readiness"),rr.pct+"%"],[L2("Gecikmiş rutin kontroller","Overdue routine checks"),String(routineSummary(s.id).over)]],.42);
+    B.kv([[L2("Kontrol listesi uyumu","Checklist compliance"),`${sc.pct}% (${sc.ok} ${L2("evet","yes")}, ${sc.part} ${L2("kısmen","partly")}, ${sc.no} ${L2("hayır","no")}, ${sc.open} ${L2("cevaplanmadı","not answered")})`],...regsFor(s).map(k=>[REGIMES[k].label+" "+L2("hazırlık","readiness"),readyScore(s.id,k).pct+"%"]),[L2("Gecikmiş rutin kontroller","Overdue routine checks"),String(routineSummary(s.id).over)]],.42);
     // annexes
     B.add();B.h1(T("Ek A — İletişim listesi","Annex A — Contact list"));
     B.table([L2("Kurum / görev","Organisation / role"),L2("Ad","Name"),L2("Telefon","Phone"),L2("E-posta","E-mail")],[["CSO",m.cso||"",m.csoPhone||"",""],["DPA",m.dpa||"",m.dpaPhone||"",""],[L2("Şirket IT (7/24)","Company IT (24/7)"),m.it||"",m.itPhone||"",""],[L2("ECDIS üreticisi","ECDIS maker"),"","",""],[L2("Makine otomasyon üreticisi","Engine automation maker"),"","",""],[L2("Uydu sağlayıcı","Satellite provider"),m.sat||"","",""],[L2("Klas","Class society"),m.classSoc||"","",""],[L2("Bayrak devleti","Flag State"),m.flagContact||"","",""],["","","",""],["","","",""]],[.3,.25,.2,.25]);
@@ -1808,7 +1866,7 @@ const HELP=[
     steps:["Open Emergency guide (or press Is something wrong right now? on the Home page).","1 — Choose what you see, for example \"A message on screen asks for money\" or \"GPS position is wrong\". A short explanation appears.","2 — Choose the ship, the affected equipment and the security level.","Press Start incident report. From now on every step you tick is written into the report with the time.","3 — Do the steps from top to bottom. The current step is highlighted in yellow. Press Done — next step after each one.","Steps marked Information for IT support contain ready-made commands for the ETO or company IT. You do not need to understand them; read them out on the phone if asked.","Press Save as PDF to print the guide for the bridge or engine control room."]},
   {id:"incident",h:"Incident reports",p:"One report for each incident. The company uses it to inform the flag State and other authorities.",
     steps:["Open Incident reports. Reports started from the Emergency guide are already there; you can also press + New report.","Fill in what happened, what it affected and what was done. Technical details are optional and meant for IT support.","Add events to the Time line as they happen.","The company marks reports to the authorities as sent. For EU companies under NIS2 the app counts down the 24-hour, 72-hour and one-month deadlines.","Use Copy or Save as file to send the finished report."]},
-  {id:"routine",h:"Routine checks",p:"Small daily, weekly, monthly and yearly checks. Red means overdue, yellow means due now.",
+  {id:"routine",h:"Routine checks",p:"Small daily, weekly, monthly, 3-monthly and yearly checks. Red means overdue, yellow means due now.",
     steps:["Open Routine checks. The list shows only what is due now; choose All to see everything.","Press How to do it › to read the numbered steps and what to do if something is wrong.","Do the check on board. Add a short note and, if useful, a photo.","Press Mark done. The date and who did it are saved, and the next due date is calculated."]},
   {id:"checklist",h:"Ship checklist",p:"More than 110 questions that inspectors, class surveyors and the company ask about cyber security, grouped by subject.",
     steps:["Open Ship checklist and choose the ship.","For each question press Yes, Partly, No or Not relevant, and write what proves it (a document, a log, a lock).","Add photos as proof — for example of USB port locks, the locked network cabinet or posters.","The company then presses Mark as checked, or Ask for more with a note. Answers sent back to the ship show a red label.","Use the Show filter to see only unanswered questions, those waiting for the company, or those answered No/Partly.","Each question shows its source (for example SIRE 2.0 Q7.5.1, UR E26 4.2.4, RightShip 12.8)."]},
@@ -1886,11 +1944,72 @@ function readinessPDF(shipId,reg){
   B.font("bold",18,SEA);d.text(R.label+" readiness",B.M,B.y+4);B.y+=12;B.font("normal",10,MUT);d.text(d.splitTextToSize(R.long,B.CW),B.M,B.y);B.y+=10;
   B.kv([["Ship",`${s.name} (IMO ${s.imo||"-"})`],["Date",todayStr()],["Result",`${sc.pct}% ready — Ready ${sc.ok||0}, Partly ${sc.part||0}, Not ready ${sc.no||0}, Not checked ${sc.open}`]]);
   B.para(R.intro);
-  READY.filter(x=>x.r===reg).forEach((x,i)=>{const r=a[x.id]||{};B.need(30);B.font("bold",10,INK);const tl=d.splitTextToSize(`${i+1}. ${x.t}`,B.CW);d.text(tl,B.M,B.y);B.y+=tl.length*4.4;
+  readyItems(shipId,reg).forEach((x,i)=>{const r=a[x.id]||{};B.need(30);B.font("bold",10,INK);const tl=d.splitTextToSize(`${i+1}. ${x.t}`,B.CW);d.text(tl,B.M,B.y);B.y+=tl.length*4.4;
     const st=RSTAT[r.status||""][0];const col=r.status==="ok"?[27,122,75]:r.status==="part"?[154,100,0]:r.status==="no"?[180,39,31]:MUT;B.font("bold",8.5,col);d.text(st.toUpperCase()+"   ·   "+R.label+" "+x.q,B.M,B.y);B.y+=5;
     B.para("Inspector looks for: "+x.look,{sz:8.6,c:MUT});B.para("Be ready to: "+x.ask,{sz:8.6});if(r.ev)B.para("Evidence: "+r.ev,{sz:8.6,b:true});B.y+=1.5});
   return B.finish();
 }
+
+/* ================== SHIP TYPES ================== */
+const STYPES={
+  oil:{label:"Oil tanker",regs:["sire","tmsa"]},
+  chem:{label:"Chemical tanker",regs:["sire","tmsa"]},
+  lpg:{label:"LPG carrier",regs:["sire","tmsa"]},
+  lng:{label:"LNG carrier",regs:["sire","tmsa"]},
+  bulk:{label:"Bulk carrier",regs:["risq"]},
+  gc:{label:"General cargo / multipurpose",regs:["risq"]},
+  cont:{label:"Container ship",regs:["risq"]},
+  roro:{label:"Ro-Ro / car carrier",regs:["risq"]},
+  selfun:{label:"Self-unloader",regs:["risq"]},
+  heavy:{label:"Heavy lift",regs:["risq"]},
+  pax:{label:"Passenger / Ro-Pax",regs:[]},
+  offshore:{label:"Offshore / supply",regs:[]},
+  other:{label:"Other",regs:[]}
+};
+const TANKERS=["oil","chem","lpg","lng"],DRY=["bulk","gc","cont","roro","selfun","heavy"];
+function shipKind(s){if(!s)return "other";if(s.stype&&STYPES[s.stype])return s.stype;const t=(s.type||"").toLowerCase();
+  if(/lng/.test(t))return "lng";if(/lpg|gas carrier/.test(t))return "lpg";if(/chem/.test(t))return "chem";if(/tank|crude|product|oil/.test(t))return "oil";
+  if(/self.?unload/.test(t))return "selfun";if(/heavy/.test(t))return "heavy";if(/container/.test(t))return "cont";if(/ro.?pax|passenger|cruise|ferry/.test(t))return "pax";if(/ro.?ro|car carrier|pctc|vehicle/.test(t))return "roro";
+  if(/bulk|grain|ore/.test(t))return "bulk";if(/general|multi/.test(t))return "gc";if(/offshore|supply|psv|ahts/.test(t))return "offshore";return "other"}
+const fitsType=(x,s)=>!x.types||x.types.includes(shipKind(s));
+function ctrlsFor(shipId){const s=state.ships.find(x=>x.id===shipId);return CONTROLS.filter(c=>fitsType(c,s))}
+const TYPE_CONTROLS=[
+  {g:"This ship type",id:"TY_TK1",types:TANKERS,q:"Is the cargo control system (pumps, valves, tank gauging, emergency shutdown) on its own network, behind a firewall, with USB ports locked?",side:"Ship + company",ev:"Network drawing, port locks in the cargo control room",ref:"SIRE 2.0 Q7.5.1 (ROVIQ: cargo control room); UR E26 4.2.1"},
+  {g:"This ship type",id:"TY_TK2",types:["oil","chem"],q:"Are the computers of the gas detection, inert gas, tank gauging and overfill alarm systems protected (passwords changed, settings backed up)?",side:"Ship",ev:"Settings backup, password record",ref:"ISGOTT 6.4; UR E26 4.2.4"},
+  {g:"This ship type",id:"TY_TK3",types:TANKERS,q:"Are files received from the terminal (cargo plans, quality certificates, USB sticks) checked before they reach ship systems?",side:"Ship",ev:"USB log, procedure",ref:"ISGOTT 6.4; IAPH guidelines; RightShip-style removable media control"},
+  {g:"This ship type",id:"TY_GS1",types:["lpg","lng"],q:"Is the ship–shore emergency shutdown (ESD) link tested before each transfer, and is its control system protected?",side:"Ship",ev:"Pre-transfer checklist",ref:"SIGTTO / ISGOTT; UR E26 4.4"},
+  {g:"This ship type",id:"TY_GS2",types:["lng"],q:"Are the custody transfer measurement, boil-off / reliquefaction and gas fuel control systems protected, with maker remote access controlled?",side:"Ship + company",ev:"Access log, maker contract",ref:"UR E26 4.2.6; BIMCO Annex 1"},
+  {g:"This ship type",id:"TY_BK1",types:["bulk","gc","cont","selfun","heavy"],q:"Is the loading / stability computer class-approved, its accuracy tested, its software version recorded and its data backed up?",side:"Ship",ev:"Approval certificate, test record, backup",ref:"RightShip 8A/8B 8.6, 8C 8.11, 8D 8.16; UR E22"},
+  {g:"This ship type",id:"TY_BK2",types:["bulk","gc","selfun","heavy","cont","roro"],q:"Has the ballast water management system controller had its factory password changed, and is its software kept updated?",side:"Ship",ev:"Settings, update record",ref:"UR E26 4.2.4.3.5; BIMCO Annex 1"},
+  {g:"This ship type",id:"TY_BK3",types:["selfun","bulk"],q:"Are the remote draft / tank gauging and self-unloading control systems protected and checked for accuracy?",side:"Ship",ev:"Calibration record",ref:"RightShip 8E 8.12, 8.13"},
+  {g:"This ship type",id:"TY_CT1",types:["cont"],q:"Is the stowage / lashing software protected, and are BAPLIE and other cargo files from shore scanned before use?",side:"Ship",ev:"Procedure, USB log",ref:"BIMCO 3.4; DCSA (BIMCO v5 contributor)"},
+  {g:"This ship type",id:"TY_CT2",types:["cont"],q:"Is the reefer monitoring system on a separate network from the bridge and engine systems?",side:"Ship + company",ev:"Network drawing",ref:"UR E26 4.2.1"},
+  {g:"This ship type",id:"TY_RR1",types:["roro","pax"],q:"Are the vehicle-deck CCTV, hull door / ramp monitoring and fire detection systems protected and independent of office and passenger networks?",side:"Ship",ev:"Network drawing, passwords changed",ref:"RightShip 8C 8.24; UR E26 4.2.1"},
+  {g:"This ship type",id:"TY_PX1",types:["pax"],q:"Is passenger Wi-Fi and entertainment completely separated from all ship networks?",side:"Ship + company",ev:"Network drawing, test",ref:"BIMCO Annex 1 (passenger-facing networks); UR E26 4.2.5"},
+  {g:"This ship type",id:"TY_PX2",types:["pax"],q:"Are passenger lists and booking data protected, and are public address and emergency systems independent of IT networks?",side:"Company",ev:"Data protection policy, network drawing",ref:"GDPR; BIMCO Annex 1"},
+  {g:"This ship type",id:"TY_OF1",types:["offshore"],q:"Is the dynamic positioning (DP) system protected, do DP trials and drills include a cyber failure, and is any shore link to it controlled?",side:"Ship + company",ev:"DP trials record, network drawing",ref:"IMCA (BIMCO v5 contributor); UR E26 4.4"},
+  {g:"This ship type",id:"TY_HL1",types:["heavy"],q:"Are the ballast and crane control systems protected, with maker remote access controlled?",side:"Ship + company",ev:"Access log",ref:"RightShip 8F; UR E26 4.2.6"}
+];
+const TYPE_READY=[
+  {r:"sire",id:"st1",types:TANKERS,q:"Q7.5.1 · CCR",t:"Cargo control room systems are protected",look:"The ROVIQ sequence for Q7.5.1 includes the cargo control room: cargo and ballast computers, tank gauging, gas detection and ESD with locked ports, own logins and separate networks.",ask:"Show the locked USB ports in the cargo control room and explain how the cargo system is separated from the office network.",neg:"Exposed USB ports or unlocked equipment in the cargo control room.",links:["TY_TK1","P4"]},
+  {r:"sire",id:"st2",types:["lpg","lng"],q:"Q7.5.1 · gas",t:"Ship–shore ESD link and cargo custody systems are protected",look:"The ship–shore ESD link is tested before transfer and its control system protected; custody transfer computers protected.",ask:"Show the pre-transfer ESD test and the protection of the custody transfer computer.",neg:"Loss of availability or integrity of cargo control systems not covered by contingency plans.",links:["TY_GS1","TY_GS2"]},
+  {r:"sire",id:"st3",types:TANKERS,q:"Q7.5.1 · terminal",t:"Data from the terminal is checked",look:"Portable media from the terminal (cargo plans, certificates) checked on a computer not connected to the control network.",ask:"Show the USB log entries for the last cargo operation.",neg:"Portable media observed in use without malware check.",links:["TY_TK3","U2"]},
+  {r:"risq",id:"rt1",types:["bulk","gc","cont","selfun","heavy"],q:"8.6 / 8.11 / 8.16",t:"The loading computer is class-approved, tested and protected",look:"A class-approved loading computer or program with tested accuracy (RISQ 8A/8B 8.6 for bulk, 8C 8.11 general cargo, 8D 8.16 container).",ask:"Show the approval certificate, the last accuracy test, the software version and the backup.",neg:"No approved loading computer or no accuracy test.",links:["TY_BK1"]},
+  {r:"risq",id:"rt2",types:["roro","gc"],q:"8C 8.24",t:"Vehicle-deck CCTV works and is protected",look:"CCTV remote monitoring of vehicle decks on ro-ro cargo ships.",ask:"Show the CCTV monitors working and that the recorder password was changed.",neg:"No CCTV monitoring of vehicle decks.",links:["TY_RR1","S4"]},
+  {r:"risq",id:"rt3",types:["selfun"],q:"8E 8.12 / 8.13",t:"Remote draft and tank gauging systems are maintained and accurate",look:"Remote draft and tank gauging systems in good condition, with level alarms maintained and calibrated.",ask:"Show the calibration records and that the gauging computers are protected.",neg:"Gauging not accurate or not maintained.",links:["TY_BK3"]}
+];
+const TYPE_MAN={
+  oil:[T("Yük kontrol sistemi (pompalar, valfler, tank seviye ölçümü, ESD) ayrı ağda ve güvenlik duvarı arkasındadır.","The cargo control system (pumps, valves, tank gauging, ESD) is on its own network behind a firewall."),T("Gaz tespit, inert gaz ve taşma alarmı bilgisayarlarının şifreleri değiştirilir, ayarları yedeklenir.","Passwords of gas detection, inert gas and overfill alarm computers are changed and settings backed up."),T("Terminalden gelen dosya ve USB'ler gemi sistemlerine ulaşmadan taranır (ISGOTT 6.4).","Files and USB sticks from the terminal are scanned before reaching ship systems (ISGOTT 6.4).")],
+  lng:[T("Gemi–sahil ESD bağlantısı her transferden önce test edilir; kontrol sistemi korunur.","The ship–shore ESD link is tested before each transfer and its control system is protected."),T("Gözetim transfer ölçüm (CTMS), buharlaşma gazı ve gaz yakıt kontrol sistemleri korunur; üretici uzaktan erişimi kontrollüdür.","Custody transfer (CTMS), boil-off gas and gas fuel control systems are protected; maker remote access is controlled.")],
+  bulk:[T("Yükleme / stabilite bilgisayarı klas onaylıdır, doğruluğu test edilir, sürümü ve yedeği kayıt altındadır (RightShip 8.6).","The loading / stability computer is class-approved, its accuracy tested, its version and backup recorded (RightShip 8.6)."),T("Balast suyu arıtma sistemi kontrolcüsünün fabrika şifresi değiştirilir.","The factory password of the ballast water management controller is changed.")],
+  cont:[T("İstif / bağlama yazılımı korunur; karadan gelen BAPLIE ve yük dosyaları kullanılmadan önce taranır.","Stowage / lashing software is protected; BAPLIE and cargo files from shore are scanned before use."),T("Reefer izleme sistemi köprüüstü ve makine sistemlerinden ayrı ağdadır.","The reefer monitoring system is on a network separate from bridge and engine systems.")],
+  roro:[T("Araç güverteleri CCTV'si, kapak / rampa izleme ve yangın algılama sistemleri ofis ve yolcu ağlarından bağımsızdır (RightShip 8.24).","Vehicle-deck CCTV, door / ramp monitoring and fire detection are independent of office and passenger networks (RightShip 8.24).")],
+  pax:[T("Yolcu Wi-Fi ve eğlence sistemleri tüm gemi ağlarından tamamen ayrıdır.","Passenger Wi-Fi and entertainment are completely separated from all ship networks."),T("Yolcu listeleri ve rezervasyon verileri korunur; anons ve acil durum sistemleri IT ağlarından bağımsızdır.","Passenger lists and booking data are protected; public address and emergency systems are independent of IT networks.")],
+  offshore:[T("Dinamik konumlandırma (DP) sistemi korunur; DP denemeleri ve tatbikatları siber arıza senaryosu içerir.","The dynamic positioning (DP) system is protected; DP trials and drills include a cyber failure scenario.")],
+  heavy:[T("Balast ve vinç kontrol sistemleri korunur; üretici uzaktan erişimi kontrollüdür.","Ballast and crane control systems are protected; maker remote access is controlled.")]
+};
+TYPE_MAN.chem=TYPE_MAN.oil;TYPE_MAN.lpg=[TYPE_MAN.lng[0],...TYPE_MAN.oil];TYPE_MAN.lng=[...TYPE_MAN.lng,TYPE_MAN.oil[0]];TYPE_MAN.gc=TYPE_MAN.bulk;TYPE_MAN.selfun=[...TYPE_MAN.bulk,T("Uzaktan draft / tank ölçüm ve kendinden boşaltma kontrol sistemleri korunur ve doğruluğu kontrol edilir (RightShip 8.12/8.13).","Remote draft / tank gauging and self-unloading control systems are protected and checked for accuracy (RightShip 8.12/8.13).")];
+CONTROLS.push(...TYPE_CONTROLS);READY.push(...TYPE_READY);
 
 /* ================== DATA LAYER ================== */
 const state = {ships:[],checks:{},incidents:[],routine:{},ready:{},mode:"loading"};
@@ -1991,8 +2110,8 @@ const byLabel=b=>(b==="gemi"||b==="ship")?"Ship":"Company";
 const fileSafe=s=>(s||"ship").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"_");
 function score(shipId){
   const a=(state.checks[shipId]||{}).answers||{};let pts=0,n=0,unver=0,open=0;
-  CONTROLS.forEach(c=>{const r=a[c.id];if(!r||!r.status){open++;return}if(r.status==="na")return;n++;pts+=r.status==="ok"?1:r.status==="part"?.5:0;if(!r.verified)unver++});
-  return {pct:n?Math.round(pts/n*100):0,n,unver,open,ok:CONTROLS.filter(c=>a[c.id]?.status==="ok").length,part:CONTROLS.filter(c=>a[c.id]?.status==="part").length,no:CONTROLS.filter(c=>a[c.id]?.status==="no").length};
+  const CS=ctrlsFor(shipId);CS.forEach(c=>{const r=a[c.id];if(!r||!r.status){open++;return}if(r.status==="na")return;n++;pts+=r.status==="ok"?1:r.status==="part"?.5:0;if(!r.verified)unver++});
+  return {pct:n?Math.round(pts/n*100):0,n,unver,open,ok:CS.filter(c=>a[c.id]?.status==="ok").length,part:CS.filter(c=>a[c.id]?.status==="part").length,no:CS.filter(c=>a[c.id]?.status==="no").length,total:CS.length};
 }
 function deadlines(inc){
   if(!inc.detected)return[];
@@ -2047,7 +2166,7 @@ function vHome(){
     ${open.length?`<section class="block"><h2>Open incidents</h2><ol class="list">${open.map(i=>{const g=i.guideDone?Object.keys(i.guideDone).length:0;const n=deadlines(i).find(d=>!d.sent);
       return `<li><a href="#olay" data-openinc="${i.id}" class="li-main"><b>${esc(i.title||"Untitled incident")}</b><span class="muted">${esc(shipName(i.ship))} · noticed ${fmtUTC(i.detected)} · ${g} steps done</span></a>${n?`<span class="pill ${n.late?'bad':'warn'}">${n.name}: ${rel(n.due)}</span>`:""}</li>`}).join("")}</ol></section>`:""}
     ${state.ships.length?`<section class="block"><div class="steps-h"><h2>Routine checks</h2><a class="btn small" href="#rutin">Open routine checks</a></div><ol class="list">${state.ships.map(s=>{const r=routineSummary(s.id);
-      return `<li><div class="li-main"><b>${esc(s.name)}</b><span class="muted">Daily, weekly, monthly and yearly checks</span></div>${r.over?`<span class="pill bad">${r.over} overdue</span>`:""}${r.due?`<span class="pill warn">${r.due} due now</span>`:""}${!r.over&&!r.due?'<span class="pill ok">All up to date</span>':""}<a class="btn small ${r.over?'primary':''}" href="#rutin" data-rtship="${s.id}">Do checks</a></li>`}).join("")}</ol></section>`:""}
+      return `<li><div class="li-main"><b>${esc(s.name)}</b><span class="muted">Daily, weekly, monthly, 3-monthly and yearly checks</span></div>${r.over?`<span class="pill bad">${r.over} overdue</span>`:""}${r.due?`<span class="pill warn">${r.due} due now</span>`:""}${!r.over&&!r.due?'<span class="pill ok">All up to date</span>':""}<a class="btn small ${r.over?'primary':''}" href="#rutin" data-rtship="${s.id}">Do checks</a></li>`}).join("")}</ol></section>`:""}
     <section class="block"><h2>Your ships</h2>
     ${state.ships.length?`<ol class="list">${state.ships.map(s=>{const sc=score(s.id);const rc=sc.pct>=80?"ok":sc.pct>=50?"warn":"bad";
       return `<li><div class="li-main"><b>${esc(s.name)}</b><span class="muted">IMO ${esc(s.imo||"—")} · ${esc(s.flag||"—")}${s.example?" · example record":""}</span></div>
@@ -2056,7 +2175,7 @@ function vHome(){
     <section class="block"><h2>How this app works</h2><ol class="howto">
       <li><b>Emergency guide</b> — when something goes wrong, choose what you see. The app gives you numbered steps. Do them in order and tick each one.</li>
       <li><b>Incident reports</b> — every step you tick is written into the report with the time. The company uses it to inform the authorities.</li>
-      <li><b>Routine checks</b> — small daily, weekly, monthly and yearly checks. The app shows what is due and what is overdue.</li>
+      <li><b>Routine checks</b> — small daily, weekly, monthly, 3-monthly and yearly checks. The app shows what is due and what is overdue.</li>
       <li><b>Inspection readiness</b> — prepare for the SIRE 2.0, RightShip and TMSA cyber questions; see what the inspector looks for.</li>
       <li><b>Manuals</b> — create the ship's own Cyber Security Manual as a PDF. The full user guide is on the <a href="#help">How to use</a> page.</li>
       <li><b>Ship checklist</b> — simple yes/no questions that inspectors ask. The ship answers, the company checks and signs off.</li>
@@ -2218,8 +2337,8 @@ function vChecks(){
   const a=(state.checks[s.id]||{}).answers||{};const sc=score(s.id);
   const flt=ui.ctlFilter;
   const show=c=>{const r=a[c.id]||{};if(flt==="open")return !r.status;if(flt==="unver")return r.status&&r.status!=="na"&&!r.verified;if(flt==="no")return r.status==="no"||r.status==="part";return true};
-  const groups=[...new Set(CONTROLS.map(c=>c.g))];let n=0;
-  const html=groups.map(g=>{const cs=CONTROLS.filter(c=>c.g===g&&show(c));if(!cs.length)return"";
+  const CS=ctrlsFor(s.id);const groups=[...new Set(CS.map(c=>c.g))];let n=0;
+  const html=groups.map(g=>{const cs=CS.filter(c=>c.g===g&&show(c));if(!cs.length)return"";
     return `<section class="block"><h2>${g}</h2><ol class="qlist">${cs.map(c=>{n++;const r=a[c.id]||{};
       return `<li class="qitem"><div class="qtext"><b>${esc(c.q)}</b><span class="muted small">Proof: ${esc(c.ev)} · Answered by: ${c.side} · Source: <span class="ref">${esc(c.ref)}</span></span>
         ${r.req?`<div class="notice small"><b>Note from company:</b> ${esc(r.req)}</div>`:""}
@@ -2234,13 +2353,13 @@ function vChecks(){
       <div class="row"><label class="f" style="min-width:220px">Ship<select id="ct_ship">${state.ships.map(x=>`<option value="${x.id}" ${x.id===s.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
       <label class="f" style="min-width:200px">Show<select id="ct_flt">${[["all","All questions"],["open","Not answered yet"],["unver","Waiting for company check"],["no","Answered No or Partly"]].map(([k,v])=>`<option value="${k}" ${k===flt?"selected":""}>${v}</option>`).join("")}</select></label></div>
       <div class="row"><span class="pill ok">${sc.ok} yes</span><span class="pill warn">${sc.part} partly</span><span class="pill bad">${sc.no} no</span><span class="pill">${sc.open} not answered</span><button class="btn small ghost" id="ctCopy">Copy summary</button></div></div>
-      <div class="progress" style="margin-top:14px"><i style="width:${(CONTROLS.length-sc.open)/CONTROLS.length*100}%"></i></div></section>
+      <div class="progress" style="margin-top:14px"><i style="width:${(CS.length-sc.open)/CS.length*100}%"></i></div><p class="muted small" style="margin:10px 0 0">Ship type: <b>${esc(STYPES[shipKind(s)].label)}</b> — ${CS.length} questions, ${CS.filter(c=>c.types).length} of them only for this ship type. Change the type on the <a href="#filo">Ships</a> page.</p></section>
     ${html||`<div class="empty">Nothing to show for this filter.</div>`}`;
 }
 function auditText(shipId){
   const s=state.ships.find(x=>x.id===shipId);const a=(state.checks[shipId]||{}).answers||{};const sc=score(shipId);
   let t=`CYBER SECURITY CHECKLIST — ${s.name} (IMO ${s.imo||"-"})\nDate: ${fmtUTC(new Date().toISOString())}\nYes ${sc.ok} · Partly ${sc.part} · No ${sc.no} · Not answered ${sc.open} · Waiting for company check ${sc.unver}\nBased on: MARSEC Doc. 9209 Annex A, IACS UR E26, MSC-FAL.1/Circ.3/Rev.4\n`;
-  [...new Set(CONTROLS.map(c=>c.g))].forEach(g=>{t+=`\n== ${g.toUpperCase()} ==\n`;CONTROLS.filter(c=>c.g===g).forEach(c=>{const r=a[c.id]||{};t+=`[${STATUS[r.status||""][0]}${r.verified?", checked":""}] ${c.q}\n   Proof: ${r.ev||"-"}${(r.photos||[]).length?` (+${r.photos.length} photo${r.photos.length>1?"s":""})`:""}${r.req?` · Company note: ${r.req}`:""} · Rule: ${c.ref}\n`})});
+  [...new Set(ctrlsFor(shipId).map(c=>c.g))].forEach(g=>{t+=`\n== ${g.toUpperCase()} ==\n`;ctrlsFor(shipId).filter(c=>c.g===g).forEach(c=>{const r=a[c.id]||{};t+=`[${STATUS[r.status||""][0]}${r.verified?", checked":""}] ${c.q}\n   Proof: ${r.ev||"-"}${(r.photos||[]).length?` (+${r.photos.length} photo${r.photos.length>1?"s":""})`:""}${r.req?` · Company note: ${r.req}`:""} · Rule: ${c.ref}\n`})});
   return t;
 }
 
@@ -2253,7 +2372,7 @@ function vShips(){
       <label class="f">Ship name<input id="sh_name" value="${esc(s.name)}" required></label>
       <label class="f">IMO number<input id="sh_imo" class="mono" value="${esc(s.imo||"")}" inputmode="numeric" maxlength="7"></label>
       <label class="f">Flag<input id="sh_flag" value="${esc(s.flag||"")}"></label>
-      <label class="f">Ship type<input id="sh_type" value="${esc(s.type||"")}" placeholder="Bulk carrier, tanker…"></label>
+      <label class="f">Ship type<select id="sh_type">${Object.entries(STYPES).map(([k,v])=>`<option value="${k}" ${k===shipKind(s)?"selected":""}>${v.label}</option>`).join("")}</select><span class="muted small">Inspection items and checklist change with the type.</span></label>
       <label class="chk wide"><input type="checkbox" id="sh_eu" ${s.eu?"checked":""}> <span>EU rules apply <span class="muted">(EU flag, or the company is in the EU)</span></span></label>
       <label class="chk wide"><input type="checkbox" id="sh_e26" ${s.e26?"checked":""}> <span>Built under IACS UR E26 <span class="muted">(building contract on or after 1 July 2024)</span></span></label>
       <div class="row wide"><button class="btn primary" type="submit">Save</button><button class="btn ghost" type="button" data-delship="${s.id}">Delete ship</button></div></form></section>
@@ -2369,7 +2488,7 @@ function bind(v){
     on("[data-selship]","click",e=>{ui.ship=e.currentTarget.dataset.selship;ui.netEdit=false;ui.eqEdit=null;keepUI();render()});
     on("[data-newship]","click",()=>{const id=uid("ship");ui.ship=id;keepUI();put("ships",id,{name:"New ship",imo:"",flag:"",type:"",eu:false,e26:false,equipment:[],created:new Date().toISOString()})});
     const sf=$("#shipForm");if(sf){const s=state.ships.find(x=>x.id===ui.ship)||state.ships[0];
-      sf.addEventListener("submit",e=>{e.preventDefault();put("ships",s.id,{...strip(s),name:$("#sh_name").value.trim()||"Unnamed ship",imo:$("#sh_imo").value.trim(),flag:$("#sh_flag").value.trim(),type:$("#sh_type").value.trim(),eu:$("#sh_eu").checked,e26:$("#sh_e26").checked});toast("Saved")});
+      sf.addEventListener("submit",e=>{e.preventDefault();put("ships",s.id,{...strip(s),name:$("#sh_name").value.trim()||"Unnamed ship",imo:$("#sh_imo").value.trim(),flag:$("#sh_flag").value.trim(),stype:$("#sh_type").value,type:STYPES[$("#sh_type").value].label,eu:$("#sh_eu").checked,e26:$("#sh_e26").checked});toast("Saved")});
       on("[data-delship]","click",e=>{const b=e.currentTarget;if(b.dataset.confirm){del("ships",s.id);del("checks",s.id);ui.ship=null;toast("Ship deleted")}else{b.dataset.confirm=1;b.textContent="Tap again to delete";b.classList.add("primary")}});
       $("#eqForm").addEventListener("submit",e=>{e.preventDefault();const eq={name:$("#eq_name").value.trim(),type:$("#eq_type").value,vendor:$("#eq_vendor").value.trim(),sw:$("#eq_sw").value.trim(),net:$("#eq_net").value.trim(),updated:$("#eq_upd").value,remote:$("#eq_remote").checked,updates:$("#eq_sw").value.trim()?[{date:$("#eq_upd").value||todayStr(),from:"",to:$("#eq_sw").value.trim(),who:"",note:"Added to equipment list",at:new Date().toISOString(),by:role}]:[]};
         put("ships",s.id,{...strip(s),equipment:[...(s.equipment||[]),eq]});toast("Added")});
