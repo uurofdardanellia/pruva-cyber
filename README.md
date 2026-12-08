@@ -1,4 +1,4 @@
-# Pruva Cyber
+# Cyber Genius
 
 A simple, step-by-step cyber emergency guide for seafarers.
 
@@ -8,29 +8,20 @@ A simple, step-by-step cyber emergency guide for seafarers.
 
 - **Emergency guide** – choose what you see (ransom message, GPS position wrong, network very slow…) and follow numbered steps in plain language. Covers ransomware, GPS spoofing/jamming, DoS, DDoS, MITM, IP spoofing and flooding.
 - **Incident reports** – every step you tick is written into the report with the time (UTC).
-- **Ship checklist** – the yes/no questions inspectors ask about cyber security.
+- **Ship checklist** – 118 yes/no questions that inspectors, class and the company ask about cyber security, each with its source (SIRE 2.0, RightShip, TMSA, IACS UR E22/E26/E27, BIMCO v5, MSC-FAL, NIS2, MCAAG/IAPH).
+- **Inspection readiness** – SIRE 2.0 (Q7.5.1), RightShip RISQ 3.2 and TMSA 3 Element 13: what the inspector looks for, what to show, readiness score and a PDF briefing.
+- **Manuals** – a ship-specific Cyber Security Manual as PDF (Turkish + English, English or Turkish) with the ship's equipment, network, contacts, routine checks and contingency plans, plus a user guide (How to use page and PDF).
 - **Ships & equipment** – the list of computers and computer-controlled systems on board.
-- **Network monitor** – load a traffic recording (Wireshark CSV, tcpdump text, firewall CSV log) and the app finds floods, DoS/DDoS, ARP spoofing (man-in-the-middle), fake addresses, ransomware spreading and networks talking that should not, and raises alerts.
 - **Routine checks**, **network diagram** with firewall and proxy recommendations, **software update history**, **photos** on checklists.
 - **PDF** – print the guide for the bridge or engine control room.
 
 ## Based on
 
-IACS UR E26 · IMO MSC-FAL.1/Circ.3/Rev.4 · IMO MSC.428(98) · EMSA MARSEC Doc. 9209 · EU NIS2 Directive (2022/2555) · NIST CSF 2.0 · CISA Incident Response Playbook
-
-## Automatic monitoring on board (`pruva_monitor.py`)
-
-The web page cannot listen to the ship's network by itself. For non-stop monitoring, run `pruva_monitor.py` on a Linux or Mac computer connected to the switch mirror (SPAN) port, with permission from the Master and company IT:
-
-```
-sudo python3 pruva_monitor.py --iface eth0
-```
-
-It learns normal traffic for 10 minutes, then prints and beeps alerts (optionally sends e-mail), writes `alerts.log`, and saves a recording every 15 minutes in `pruva_recordings/` that you can load in the app's Network monitor.
+IACS UR E22 / E26 / E27 · IMO MSC-FAL.1/Circ.3/Rev.4 · OCIMF SIRE 2.0 · RightShip RISQ 3.2 · OCIMF TMSA 3 · BIMCO Guidelines v5 · USCG MCAAG · IAPH · IMO MSC.428(98) · EMSA MARSEC Doc. 9209 · EU NIS2 Directive (2022/2555) · NIST CSF 2.0 · CISA Incident Response Playbook
 
 ## Example ship
 
-On first visit the app shows an example ship (**EXAMPLE – MV Marmara Star**) with a filled equipment list and a few checklist answers, so you can try every page. Delete it under *Ships & equipment* when you add your own ship.
+On first visit the app shows an example ship (**EXAMPLE – MV Marmara Star**) with a filled equipment list, network diagram, manual details and a few checklist and readiness answers, so you can try every page. Delete it under *Ships & equipment* when you add your own ship.
 
 ## Important
 
