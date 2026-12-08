@@ -466,6 +466,31 @@ input,select,textarea{border-radius:10px;background:var(--panel)}
 .rdmain .seg.ans{max-width:460px}
 .rddetail{display:flex;flex-direction:column;gap:8px;background:var(--panel-2);border-radius:10px;padding:12px 14px;max-width:80ch}
 .seg[role=tablist] button{white-space:nowrap}
+/* users */
+#nav a[hidden]{display:none}
+body.r-out .rail nav,body.r-out .nav-label{display:none}
+body.r-ship [data-newship],body.r-ship [data-delship]{display:none!important}
+.who{display:flex;align-items:center;gap:10px}
+.who-chip{display:inline-flex;flex-direction:column;line-height:1.15;font-size:12px;text-align:right}
+.who-chip b{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--sea)}
+.who-chip span{color:var(--muted);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.si-roles{list-style:none;padding:0;margin:0}
+.si-roles li{display:block;padding:0;border:0}
+.si-role{display:flex;flex-direction:column;gap:3px;width:100%;text-align:left;padding:14px 16px;margin:0 0 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit;font:inherit;cursor:pointer}
+.si-role b{font-size:15px}
+.si-role:hover{border-color:var(--accent)}
+.si-role[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent);background:var(--accent-soft)}
+.fs-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 16px}
+.fs-kpis>div{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.fs-kpis b{font-size:24px;font-family:var(--f-display)}
+.fs-kpis span{font-size:12px;color:var(--muted)}
+.fs-kpis .bad b{color:var(--bad,#c0392b)}
+.fs-tbl td{vertical-align:top}
+.fs-tbl td:first-child{min-width:190px}
+.fs-act{white-space:nowrap}
+.fs-act .btn{display:block;margin:0 0 5px;text-align:center}
+.co-row input[data-coname]{font-weight:600;max-width:320px}
+@media (max-width:700px){.fs-kpis{grid-template-columns:repeat(2,1fr)}.who-chip span{max-width:120px}}
 </style>
 </head>
 <body>
@@ -478,12 +503,14 @@ input,select,textarea{border-radius:10px;background:var(--panel)}
     <div class="nav-label">Menu</div>
     <nav id="nav">
       <a href="#panel"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</a>
+      <a href="#durum"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Fleet status</a>
       <a href="#rutin"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 15l2 2 4-4"/></svg>Routine checks<span class="badge" id="rtBadge" hidden></span></a>
       <a href="#playbook" class="nav-sos"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M12 8v5"/><path d="M12 16v.3"/></svg>Emergency guide</a>
       <a href="#olay"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Incident reports<span class="badge" id="incBadge" hidden></span></a>
       <a href="#kontrol"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Ship checklist</a>
       <a href="#vetting"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/></svg>Inspection readiness</a>
       <a href="#filo"><svg viewBox="0 0 24 24"><path d="M3 16l2 4h14l2-4"/><path d="M5 16V9h14v7"/><path d="M9 9V5h6v4"/></svg>Ships &amp; equipment</a>
+      <a href="#firmalar"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5M9 10h.01M15 10h.01"/></svg>Companies</a>
       <a href="#manuals"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h7"/></svg>Manuals</a>
       <a href="#mevzuat"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5"/></svg>Rules &amp; references</a>
       <a href="#help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 015 .5c0 1.7-2.5 2-2.5 4"/><path d="M12 17.2v.3"/></svg>How to use</a>
@@ -499,10 +526,7 @@ input,select,textarea{border-radius:10px;background:var(--panel)}
       <div class="crumb">Cyber Genius / <b id="crumb">Fleet status</b></div>
       <div class="top-r">
         <span class="clock-utc" id="utc">— UTC</span>
-        <div class="seg" role="group" aria-label="Working as">
-          <button type="button" data-role="ship" aria-pressed="true">I am on the ship</button>
-          <button type="button" data-role="company" aria-pressed="false">I am in the company</button>
-        </div>
+        <div class="who" id="who"></div>
       </div>
     </div></div>
     <div class="main-in" id="main"></div>
@@ -1913,8 +1937,8 @@ const HELP=[
     steps:["Use the menu on the left (on a phone: the menu strip at the top).","Pages with a red number in the menu need attention: overdue checks or open incidents.","Everything you enter is saved automatically. You do not need a Save button except on forms."]},
   {id:"start",h:"First time: add your ship",p:"Start here. The other pages use the ship's details, equipment and network.",
     steps:["Open Ships & equipment and press + Add ship.","Fill in the ship name, IMO number, flag and ship type. Tick \"EU rules apply\" if the ship is EU-flagged or the company is in the EU, and \"Built under IACS UR E26\" for ships with a building contract from 1 July 2024. Press Save.","Under Equipment, software & updates, open Add equipment. Add every computer and computer-controlled system: ECDIS, GPS, GMDSS, engine control, alarm system, loading computer, satellite router, office computers, crew Wi-Fi. Write the maker, software version and last update date if you know them.","Under Network diagram, press Start with a typical ship network. Then, with the ETO or company IT, set what protects each connection (firewall, VLAN only, direct cable). The app tells you where a firewall or proxy server is needed.","You can delete the example ship (EXAMPLE – MV Marmara Star) when your own ship is ready."]},
-  {id:"role",h:"Ship or company?",p:"At the top right choose I am on the ship or I am in the company. Both see the same records.",
-    steps:["The ship answers checklist questions, does routine checks and fills incident reports.","The company checks the answers, signs them off or sends them back with a note, and marks reports to the authorities as sent."]},
+  {id:"role",h:"Three users: ship, company and auditor",p:"When the app opens, choose who you are. Each user sees only its own part. To change user, press Switch user at the top right.",
+    steps:["Ship: sees only its own ship. Answers checklist questions, does routine checks, fills incident reports and uses the emergency guide. Signs in with the ship access code.","Company: sees only its own company's ships on the Fleet status page. Checks the ships' answers, signs them off or sends them back with a note, marks reports to the authorities as sent, adds ships and sets ship access codes.","Auditor (admin): sees all companies and all ships. Adds companies and puts each ship under its company (Companies page). Only the auditor creates Cyber Security Manuals and sees Rules & references.","Access codes keep the screens apart for daily use. They are not strong security: anyone with technical skills and the app link could reach the stored data."]},
   {id:"guide",h:"When something goes wrong: the Emergency guide",p:"Use it during a real event. It gives numbered steps in plain words.",
     steps:["Open Emergency guide (or press Is something wrong right now? on the Home page).","1 — Choose what you see, for example \"A message on screen asks for money\" or \"GPS position is wrong\". A short explanation appears.","2 — Choose the ship, the affected equipment and the security level.","Press Start incident report. From now on every step you tick is written into the report with the time.","3 — Do the steps from top to bottom. The current step is highlighted in yellow. Press Done — next step after each one.","Steps marked Information for IT support contain ready-made commands for the ETO or company IT. You do not need to understand them; read them out on the phone if asked.","Press Save as PDF to print the guide for the bridge or engine control room."]},
   {id:"incident",h:"Incident reports",p:"One report for each incident. The company uses it to inform the flag State and other authorities.",
@@ -2064,8 +2088,146 @@ const TYPE_MAN={
 TYPE_MAN.chem=TYPE_MAN.oil;TYPE_MAN.lpg=[TYPE_MAN.lng[0],...TYPE_MAN.oil];TYPE_MAN.lng=[...TYPE_MAN.lng,TYPE_MAN.oil[0]];TYPE_MAN.gc=TYPE_MAN.bulk;TYPE_MAN.selfun=[...TYPE_MAN.bulk,T("Uzaktan draft / tank ölçüm ve kendinden boşaltma kontrol sistemleri korunur ve doğruluğu kontrol edilir (RightShip 8.12/8.13).","Remote draft / tank gauging and self-unloading control systems are protected and checked for accuracy (RightShip 8.12/8.13).")];
 CONTROLS.push(...TYPE_CONTROLS);READY.push(...TYPE_READY);
 
+/* ================== USERS: SHIP · COMPANY · AUDITOR (ADMIN) ================== */
+const ROLE_INFO={
+  ship:{label:"Ship",long:"I am on the ship",p:"See and work on your own ship only: routine checks, checklist, incidents, emergency guide."},
+  company:{label:"Company",long:"I am in the company (ship manager)",p:"See the status of your own company's ships, check the ships' answers and sign them off."},
+  admin:{label:"Auditor / admin",long:"I am the auditor (admin)",p:"See all companies and all ships. Create Cyber Security Manuals and read the rules and references."}
+};
+const NAV_ROLES={panel:"ship",durum:"company admin",firmalar:"admin",rutin:"*",playbook:"*",olay:"*",kontrol:"*",vetting:"*",filo:"*",manuals:"admin",mevzuat:"admin",help:"*"};
+let session=null;try{session=JSON.parse(localStorage.getItem("cg-session")||"null")}catch(e){}
+function allowed(v){const r=NAV_ROLES[v];return !!session&&!!r&&(r==="*"||r.split(" ").includes(session.role))}
+function homeView(){return session&&session.role!=="ship"?"durum":"panel"}
+function coName(id){const c=(state.companies||[]).find(x=>x.id===id);return c?c.name:"No company"}
+function scope(){
+  const all=state.allShips||[],inc=state.allIncidents||[];let sh=[];
+  if(session){if(session.role==="admin")sh=all;else if(session.role==="company")sh=all.filter(s=>s.company===session.company);else sh=all.filter(s=>s.id===session.ship)}
+  state.ships=sh;const ids=new Set(sh.map(s=>s.id));state.incidents=inc.filter(i=>ids.has(i.ship)||(session&&session.role==="admin"));
+}
+function sessionOK(){if(!session)return false;if(state.mode==="loading")return true;
+  if(session.role==="company")return (state.companies||[]).some(c=>c.id===session.company);
+  if(session.role==="ship")return (state.allShips||[]).some(s=>s.id===session.ship);return true}
+function setSession(s){session=s;try{s?localStorage.setItem("cg-session",JSON.stringify(s)):localStorage.removeItem("cg-session")}catch(e){}
+  role=s&&s.role==="ship"?"ship":"company";ui.ship=null;ui.ctlShip=null;ui.rtShip=null;ui.rdShip=null;ui.mnlShip=null;keepUI();syncSession();
+  const h="#"+(s?homeView():"panel");if(location.hash!==h)location.hash=h;else render();window.scrollTo(0,0)}
+function syncSession(){
+  const b=document.body;["r-ship","r-company","r-admin","r-out"].forEach(c=>b.classList.remove(c));b.classList.add(session?"r-"+session.role:"r-out");
+  document.querySelectorAll("#nav a").forEach(a=>{const v=a.getAttribute("href").slice(1);a.hidden=!allowed(v)});
+  const w=document.getElementById("who");if(!w)return;
+  if(!session){w.innerHTML="";return}
+  const sub=session.role==="ship"?shipName(session.ship):session.role==="company"?coName(session.company):"All companies";
+  w.innerHTML=`<span class="who-chip"><b>${ROLE_INFO[session.role].label}</b><span>${esc(sub)}</span></span><button type="button" class="btn small" id="signOut">Switch user</button>`;
+  document.getElementById("signOut").addEventListener("click",()=>setSession(null));
+}
+async function hashPin(p){p=String(p||"").trim();try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("cyber-genius:"+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){let h=5381;for(const c of "cyber-genius:"+p)h=((h*33)^c.charCodeAt(0))>>>0;return "h"+h.toString(16)}}
+function newShipCompany(){if(!session)return "";if(session.role==="company")return session.company;if(ui.coF&&ui.coF!=="all"&&ui.coF!=="none")return ui.coF;return (state.companies||[])[0]?.id||""}
+function migrateCompanies(){let changed=false;const cos=state.companies;
+  state.allShips.forEach(s=>{if(s.company&&cos.some(c=>c.id===s.company))return;const nm=(s.man&&s.man.company)||"My company";
+    let c=cos.find(x=>x.name===nm);if(!c){c={id:s.example?"co-example":uid("co"),name:nm,created:new Date().toISOString()};cos.push(c)}s.company=c.id;changed=true});return changed}
+
+/* ---------- sign-in ---------- */
+function vSignIn(){
+  const r=ui.siRole||"";const cos=state.companies||[];
+  const coSel=(id)=>cos.length?`<label class="f" style="max-width:420px">Company<select id="si_co"><option value="">Choose…</option>${cos.map(c=>`<option value="${c.id}" ${c.id===ui.siCo?"selected":""}>${esc(c.name)}</option>`).join("")}</select></label>`:`<div class="notice">No company has been added yet. The auditor (admin) adds companies and their ships first.</div>`;
+  let step2="",ready=false,need="";
+  if(r==="ship"){const ships=(state.allShips||[]).filter(s=>s.company===ui.siCo);const sh=ships.find(s=>s.id===ui.siShip);
+    step2=coSel()+(ui.siCo?(ships.length?`<label class="f" style="max-width:420px">Ship<select id="si_ship"><option value="">Choose…</option>${ships.map(s=>`<option value="${s.id}" ${s.id===ui.siShip?"selected":""}>${esc(s.name)}</option>`).join("")}</select></label>`:`<p class="muted">This company has no ships yet.</p>`):"");
+    ready=!!sh;need=sh&&sh.pin?"ship":""}
+  else if(r==="company"){const c=cos.find(x=>x.id===ui.siCo);step2=coSel();ready=!!c;need=c&&c.pin?"company":""}
+  else if(r==="admin"){ready=true;need=state.settings?.admin?.pin?"admin":"new"}
+  const codeBox=!ready?"":need==="new"?`<div class="notice">No auditor code has been set yet. Create one now; you will need it every time you sign in as auditor.</div>
+      <label class="f" style="max-width:300px">New auditor code<input id="si_new" type="password" autocomplete="new-password" placeholder="At least 4 characters"></label>
+      <label class="f" style="max-width:300px">Repeat the code<input id="si_new2" type="password" autocomplete="new-password"></label>`
+    :need?`<label class="f" style="max-width:300px">Access code<input id="si_pin" type="password" autocomplete="current-password" placeholder="${need==="ship"?"Ship":need==="company"?"Company":"Auditor"} access code"></label>`:"";
+  return `<div class="head"><div><h1>Welcome to Cyber Genius</h1><p>Choose who you are. The ship, the company and the auditor each see their own part of the app.</p></div></div>
+    <section class="block"><h2><span class="q">1</span> Who are you?</h2>
+      <ol class="list si-roles">${Object.entries(ROLE_INFO).map(([k,v])=>`<li><button type="button" class="si-role" data-sirole="${k}" aria-pressed="${k===r}"><b>${v.long}</b><span class="muted">${v.p}</span></button></li>`).join("")}</ol></section>
+    ${r?`<section class="block"><h2><span class="q">2</span> ${r==="admin"?"Auditor code":"Choose"}</h2><form class="form" id="siForm">${step2}${codeBox}
+      <div class="row" style="margin-top:6px"><button class="btn primary" type="submit" ${ready?"":"disabled"}>Enter</button><span class="muted small" id="si_msg"></span></div></form></section>`:""}
+    <p class="muted small">Access codes keep the screens apart for everyday use. They are not bank-level security: anyone with technical skills and the app link could reach the stored data.</p>`;
+}
+function bindSignIn(){
+  const on=(sel,ev,fn)=>document.querySelectorAll(sel).forEach(el=>el.addEventListener(ev,fn));
+  on("[data-sirole]","click",e=>{ui.siRole=e.currentTarget.dataset.sirole;ui.siShip="";render()});
+  const co=$("#si_co");co&&co.addEventListener("change",()=>{ui.siCo=co.value;ui.siShip="";render()});
+  const sh=$("#si_ship");sh&&sh.addEventListener("change",()=>{ui.siShip=sh.value;render()});
+  const f=$("#siForm");if(!f)return;
+  f.addEventListener("submit",async e=>{e.preventDefault();const msg=$("#si_msg");const r=ui.siRole;
+    if(r==="admin"){const a=state.settings?.admin;
+      if(!a?.pin){const p1=$("#si_new").value.trim(),p2=$("#si_new2").value.trim();if(p1.length<4){msg.textContent="The code must be at least 4 characters.";return}if(p1!==p2){msg.textContent="The two codes are not the same.";return}
+        await put("settings","admin",{pin:await hashPin(p1),at:new Date().toISOString()});setSession({role:"admin"});toast("Auditor code saved");return}
+      if(await hashPin($("#si_pin").value)!==a.pin){msg.textContent="Wrong code.";return}setSession({role:"admin"});return}
+    if(r==="company"){const c=state.companies.find(x=>x.id===ui.siCo);if(!c)return;if(c.pin&&await hashPin($("#si_pin").value)!==c.pin){msg.textContent="Wrong code.";return}setSession({role:"company",company:c.id});return}
+    if(r==="ship"){const s=state.allShips.find(x=>x.id===ui.siShip);if(!s)return;if(s.pin&&await hashPin($("#si_pin").value)!==s.pin){msg.textContent="Wrong code.";return}setSession({role:"ship",ship:s.id,company:s.company});return}});
+}
+
+/* ---------- fleet status (company and auditor) ---------- */
+function vFleet(){
+  const adm=session.role==="admin";const f=adm?(ui.coF||"all"):"all";
+  let ships=state.ships;if(adm&&f!=="all")ships=ships.filter(s=>(s.company||"")===(f==="none"?"":f));
+  const sid=new Set(ships.map(s=>s.id));const incs=state.incidents.filter(i=>sid.has(i.ship));
+  const rows=ships.map(s=>{const sc=score(s.id),rt=routineSummary(s.id),regs=regsFor(s),rd=regs[0]?readyScore(s.id,regs[0]):null;
+    const oi=incs.filter(i=>i.ship===s.id&&!isClosed(i)).length;const nb=s.network?netCounts(analyzeNet(s)).bad:null;
+    const cls=p=>p>=80?"ok":p>=50?"warn":"bad";
+    return {s,sc,rt,rd,regs,oi,nb,html:`<tr><td><b>${esc(s.name)}</b><br><span class="muted small">IMO ${esc(s.imo||"—")} · ${esc(STYPES[shipKind(s)].label)}</span></td>
+      ${adm?`<td>${esc(coName(s.company))}</td>`:""}
+      <td><span class="pill ${sc.n?cls(sc.pct):""}">${sc.n?sc.pct+"%":"not started"}</span>${sc.open?`<br><span class="muted small">${sc.open} open</span>`:""}</td>
+      <td>${rd?`<span class="pill ${rd.pct?cls(rd.pct):""}">${esc(REGIMES[regs[0]].label)} ${rd.pct}%</span>`:'<span class="muted small">No vetting</span>'}</td>
+      <td>${rt.over?`<span class="pill bad">${rt.over} overdue</span>`:""}${rt.due?` <span class="pill warn">${rt.due} due</span>`:""}${!rt.over&&!rt.due?'<span class="pill ok">Up to date</span>':""}</td>
+      <td>${oi?`<span class="pill bad">${oi} open</span>`:'<span class="muted small">None open</span>'}</td>
+      <td>${nb===null?'<span class="muted small">No diagram</span>':nb?`<span class="pill bad">${nb} to fix</span>`:'<span class="pill ok">OK</span>'}</td>
+      <td class="fs-act"><a class="btn small" href="#kontrol" data-fsgo="${s.id}">Checklist</a><a class="btn small" href="#rutin" data-fsgo="${s.id}">Routine</a><a class="btn small" href="#vetting" data-fsgo="${s.id}">Readiness</a></td></tr>`}});
+  const n=rows.length,avg=n?Math.round(rows.reduce((t,r)=>t+r.sc.pct,0)/n):0,over=rows.reduce((t,r)=>t+r.rt.over,0),oi=rows.reduce((t,r)=>t+r.oi,0);
+  const cos=state.companies||[];
+  return `<div class="head"><div><h1>${adm?"All companies and ships":"Our ships"}</h1><p>${adm?"Every ship of every company, in one list. Choose a company to see only its ships.":`The cyber status of ${esc(coName(session.company))} ships. Open a ship to check its answers and sign them off.`}</p></div></div>
+    ${adm?`<div class="row" style="margin:0 0 14px"><label class="f" style="max-width:340px;margin:0">Company<select id="fs_co"><option value="all">All companies (${state.ships.length} ships)</option>${cos.map(c=>`<option value="${c.id}" ${c.id===f?"selected":""}>${esc(c.name)} (${state.ships.filter(s=>s.company===c.id).length})</option>`).join("")}${state.ships.some(s=>!cos.some(c=>c.id===s.company))?`<option value="none" ${f==="none"?"selected":""}>Ships without a company</option>`:""}</select></label></div>`:""}
+    ${adm&&state.allShips.some(s=>!cos.some(c=>c.id===s.company))?`<div class="notice warn">Some ships have no company yet. Companies and their crews cannot sign in to them until you put them under a company on the <a href="#firmalar">Companies</a> page.</div>`:""}
+    <div class="fs-kpis"><div><b>${n}</b><span>Ships</span></div><div><b>${avg}%</b><span>Average checklist</span></div><div class="${over?"bad":""}"><b>${over}</b><span>Overdue routine checks</span></div><div class="${oi?"bad":""}"><b>${oi}</b><span>Open incidents</span></div></div>
+    <section class="block"><h2>Ship status</h2>${n?`<div class="tw"><table class="fs-tbl"><thead><tr><th>Ship</th>${adm?"<th>Company</th>":""}<th>Checklist</th><th>Inspection readiness</th><th>Routine checks</th><th>Incidents</th><th>Network</th><th></th></tr></thead><tbody>${rows.map(r=>r.html).join("")}</tbody></table></div>`:`<div class="empty">No ships yet. Add a ship on the <a href="#filo">Ships &amp; equipment</a> page.</div>`}</section>
+    ${incs.filter(i=>!isClosed(i)).length?`<section class="block"><h2>Open incidents</h2><ol class="list">${incs.filter(i=>!isClosed(i)).map(i=>`<li><a href="#olay" data-openinc="${i.id}" class="li-main"><b>${esc(i.title||"Untitled incident")}</b><span class="muted">${esc(shipName(i.ship))}${adm?" · "+esc(coName((state.allShips.find(s=>s.id===i.ship)||{}).company)):""} · noticed ${fmtUTC(i.detected)}</span></a></li>`).join("")}</ol></section>`:""}
+    ${n?`<section class="block"><h2>Ship access codes</h2><p class="muted">Give each ship its own code. The crew types it when they sign in as the ship. Leave empty and save to remove a code.</p><ol class="list">${ships.map(s=>`<li><div class="li-main"><b>${esc(s.name)}</b><span class="muted">${s.pin?"Code set":"No code — anyone can sign in as this ship"}</span></div><input type="password" autocomplete="new-password" data-shpin="${s.id}" placeholder="New code" style="max-width:160px"><button class="btn small" data-shpinsave="${s.id}">Save code</button></li>`).join("")}</ol></section>`:""}
+    ${session.role==="company"?companyCodeBlock(session.company):""}`;
+}
+function companyCodeBlock(cid){const c=(state.companies||[]).find(x=>x.id===cid);if(!c)return "";
+  return `<section class="block"><h2>Company access code</h2><p class="muted">${c.pin?"A code is set for your company.":"No code — anyone can sign in as your company."} Type a new code to change it.</p><div class="row"><input type="password" autocomplete="new-password" id="co_pin_${c.id}" placeholder="New company code" style="max-width:220px"><button class="btn small" data-copinsave="${c.id}">Save code</button></div></section>`}
+function bindFleetCommon(){
+  const on=(sel,ev,fn)=>document.querySelectorAll(sel).forEach(el=>el.addEventListener(ev,fn));
+  on("[data-fsgo]","click",e=>{const id=e.currentTarget.dataset.fsgo;ui.ship=id;ui.ctlShip=id;ui.rtShip=id;ui.rdShip=id;keepUI()});
+  on("[data-shpinsave]","click",async e=>{const id=e.currentTarget.dataset.shpinsave;const s=state.allShips.find(x=>x.id===id);if(!s)return;const v=document.querySelector(`[data-shpin="${id}"]`).value.trim();
+    if(v&&v.length<4){toast("The code must be at least 4 characters.");return}const o={...strip(s)};if(v)o.pin=await hashPin(v);else delete o.pin;await put("ships",id,o);toast(v?"Ship code saved":"Ship code removed")});
+  on("[data-copinsave]","click",async e=>{const id=e.currentTarget.dataset.copinsave;const c=state.companies.find(x=>x.id===id);if(!c)return;const v=$("#co_pin_"+id).value.trim();
+    if(v&&v.length<4){toast("The code must be at least 4 characters.");return}const o={...strip(c)};if(v)o.pin=await hashPin(v);else delete o.pin;await put("companies",id,o);toast(v?"Company code saved":"Company code removed")});
+  const fc=$("#fs_co");fc&&fc.addEventListener("change",()=>{ui.coF=fc.value;render()});
+  on("[data-openinc]","click",e=>{ui.inc=e.currentTarget.dataset.openinc});
+}
+
+/* ---------- companies (auditor only) ---------- */
+function vCompanies(){
+  const cos=state.companies||[];const loose=state.allShips.filter(s=>!cos.some(c=>c.id===s.company));
+  return `<div class="head"><div><h1>Companies</h1><p>Add the ship management companies, give each one an access code, and put each ship under its company. A company sees only its own ships.</p></div></div>
+    <section class="block"><h2><span class="q">1</span> Companies</h2>${cos.length?`<ol class="list">${cos.map(c=>{const n=state.allShips.filter(s=>s.company===c.id).length;
+      return `<li class="co-row"><div class="li-main"><input value="${esc(c.name)}" data-coname="${c.id}" aria-label="Company name"><span class="muted small">${n} ship${n===1?"":"s"} · ${c.pin?"access code set":"no access code"}</span></div>
+        <input type="password" autocomplete="new-password" id="co_pin_${c.id}" placeholder="New code" style="max-width:140px"><button class="btn small" data-copinsave="${c.id}">Save code</button>
+        <button class="btn small" data-corename="${c.id}">Save name</button>${n?"":`<button class="btn small danger" data-codel="${c.id}">Delete</button>`}</li>`}).join("")}</ol>`:`<div class="empty">No company yet.</div>`}
+      <form class="row" id="coAdd" style="margin-top:12px"><input id="co_new" placeholder="New company name" style="max-width:300px"><input id="co_newpin" type="password" autocomplete="new-password" placeholder="Access code (optional)" style="max-width:200px"><button class="btn primary small" type="submit">Add company</button></form></section>
+    <section class="block"><h2><span class="q">2</span> Ships and their company</h2>${state.allShips.length?`<ol class="list">${state.allShips.map(s=>`<li><div class="li-main"><b>${esc(s.name)}</b><span class="muted">IMO ${esc(s.imo||"—")} · ${esc(STYPES[shipKind(s)].label)}</span></div>${!cos.some(c=>c.id===s.company)?'<span class="pill warn">No company</span>':""}
+      <select data-shco="${s.id}" aria-label="Company of ${esc(s.name)}" style="max-width:260px"><option value="">— No company —</option>${cos.map(c=>`<option value="${c.id}" ${c.id===s.company?"selected":""}>${esc(c.name)}</option>`).join("")}</select></li>`).join("")}</ol>`:`<div class="empty">No ships yet.</div>`}
+      ${loose.length?`<p class="muted small">${loose.length} ship(s) have no company. Only the auditor sees them until you choose a company.</p>`:""}</section>
+    <section class="block"><h2><span class="q">3</span> Auditor code</h2><p class="muted">Change the code you use to sign in as auditor.</p><div class="row"><input type="password" autocomplete="new-password" id="ad_pin" placeholder="New auditor code" style="max-width:220px"><button class="btn small" id="adPinSave">Save code</button></div></section>`;
+}
+function bindCompanies(){
+  const on=(sel,ev,fn)=>document.querySelectorAll(sel).forEach(el=>el.addEventListener(ev,fn));
+  const f=$("#coAdd");f&&f.addEventListener("submit",async e=>{e.preventDefault();const nm=$("#co_new").value.trim();if(!nm){toast("Write the company name.");return}
+    const p=$("#co_newpin").value.trim();if(p&&p.length<4){toast("The code must be at least 4 characters.");return}
+    const o={name:nm,created:new Date().toISOString()};if(p)o.pin=await hashPin(p);await put("companies",uid("co"),o);toast("Company added")});
+  on("[data-corename]","click",e=>{const id=e.currentTarget.dataset.corename;const c=state.companies.find(x=>x.id===id);const v=document.querySelector(`[data-coname="${id}"]`).value.trim();if(c&&v){put("companies",id,{...strip(c),name:v});toast("Name saved")}});
+  on("[data-codel]","click",e=>{const b=e.currentTarget;if(b.dataset.confirm){del("companies",b.dataset.codel);toast("Company deleted")}else{b.dataset.confirm=1;b.textContent="Press again to delete"}});
+  on("[data-shco]","change",e=>{const id=e.currentTarget.dataset.shco;const s=state.allShips.find(x=>x.id===id);if(s){put("ships",id,{...strip(s),company:e.currentTarget.value});toast("Ship moved")}});
+  const ap=$("#adPinSave");ap&&ap.addEventListener("click",async()=>{const v=$("#ad_pin").value.trim();if(v.length<4){toast("The code must be at least 4 characters.");return}await put("settings","admin",{pin:await hashPin(v),at:new Date().toISOString()});toast("Auditor code changed")});
+}
+
 /* ================== DATA LAYER ================== */
-const state = {ships:[],checks:{},incidents:[],routine:{},ready:{},mode:"loading"};
+const state = {ships:[],checks:{},incidents:[],routine:{},ready:{},allShips:[],allIncidents:[],companies:[],settings:{},mode:"loading"};
 let db=null, downloads=null;
 const LKEY="pruva-siber-local";
 const EXAMPLE={
@@ -2103,17 +2265,17 @@ function exampleRoutine(id){
   const hist={};Object.entries(last).forEach(([k,v])=>hist[k]=[v]);
   return {[id]:{ship:id,last,hist}};
 }
-function loadLocal(){try{const raw=localStorage.getItem(LKEY);const d=JSON.parse(raw||"null");if(d){state.ships=d.ships||[];state.checks=d.checks||{};state.incidents=d.incidents||[];state.routine=d.routine||{};state.ready=d.ready||{};
+function loadLocal(){try{const raw=localStorage.getItem(LKEY);const d=JSON.parse(raw||"null");if(d){state.allShips=d.ships||[];state.companies=d.companies||[];state.settings=d.settings||{};state.checks=d.checks||{};state.allIncidents=d.incidents||[];state.routine=d.routine||{};state.ready=d.ready||{};
     let changed=false;const ex=EXAMPLE.ships[0];
-    state.ships.forEach(s=>{if(!s.example)return;
+    state.allShips.forEach(s=>{if(!s.example)return;
       if(!s.network){s.network=JSON.parse(JSON.stringify(ex.network));changed=true}
       (s.equipment||[]).forEach(e=>{if(e.type==="cargo"&&!e.zone&&/office|business/i.test(e.net||"")){e.zone="office";changed=true}});
       if(!state.routine[s.id]){Object.assign(state.routine,exampleRoutine(s.id));changed=true}
       if(!state.ready[s.id]){Object.assign(state.ready,exampleReady(s.id));changed=true}
       if(!s.man){s.man=JSON.parse(JSON.stringify(ex.man));changed=true}});
-    if(changed)saveLocal();return}
-  if(raw===null&&!window.claude){const ex=JSON.parse(JSON.stringify(EXAMPLE));state.ships=ex.ships;state.checks=ex.checks;state.incidents=ex.incidents;state.routine=exampleRoutine("ship-example1");state.ready=exampleReady("ship-example1");saveLocal()}}catch(e){}}
-function saveLocal(){try{localStorage.setItem(LKEY,JSON.stringify({ships:state.ships,checks:state.checks,incidents:state.incidents,routine:state.routine,ready:state.ready}));return true}catch(e){toast("This browser's storage is full. Remove some photos.");return false}}
+    if(migrateCompanies())changed=true;if(changed)saveLocal();return}
+  if(raw===null&&!window.claude){const ex=JSON.parse(JSON.stringify(EXAMPLE));state.allShips=ex.ships;state.checks=ex.checks;state.allIncidents=ex.incidents;state.routine=exampleRoutine("ship-example1");state.ready=exampleReady("ship-example1");migrateCompanies();saveLocal()}}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LKEY,JSON.stringify({ships:state.allShips,companies:state.companies,settings:state.settings,checks:state.checks,incidents:state.allIncidents,routine:state.routine,ready:state.ready}));return true}catch(e){toast("This browser's storage is full. Remove some photos.");return false}}
 function uid(p){return p+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 async function put(coll,id,obj){
   if(db){try{await db.collection(coll).doc(id).set(obj)}catch(e){toast(e.code==="invalid_argument"?"You don't have permission to change this.":"Couldn't save: "+(e.message||e.code));}}
@@ -2124,8 +2286,8 @@ async function del(coll,id){
   else{applyLocal(coll,id,null);saveLocal();render();}
 }
 function applyLocal(coll,id,obj){
-  if(coll==="checks"||coll==="routine"||coll==="ready"){const m=state[coll];if(obj)m[id]=obj;else delete m[id];return}
-  const arr=coll==="ships"?state.ships:state.incidents;const i=arr.findIndex(x=>x.id===id);
+  if(coll==="checks"||coll==="routine"||coll==="ready"||coll==="settings"){const m=state[coll];if(obj)m[id]=obj;else delete m[id];return}
+  const arr=coll==="ships"?state.allShips:coll==="companies"?state.companies:state.allIncidents;const i=arr.findIndex(x=>x.id===id);
   if(obj){obj={...obj,id};if(i>=0)arr[i]=obj;else arr.push(obj)}else if(i>=0)arr.splice(i,1);
 }
 function setConn(t){document.getElementById("conn").textContent=t;const d=document.getElementById("connDot");d.className="dot "+(/live/.test(t)?"live":/Local/.test(t)?"local":"")}
@@ -2136,21 +2298,24 @@ async function init(){
   try{db=await (window.claude?.use?.("db")??null)}catch(e){db=null}
   try{assets=await (window.claude?.use?.("assets")??null)}catch(e){assets=null}
   if(!db){clearTimeout(timer);state.mode="local";loadLocal();setConn("Local mode · saved in this browser only");render();return}
-  let got=0;const done=()=>{if(++got>=5){clearTimeout(timer);state.mode="db";setConn("Shared with company · live");}render()};
+  let got=0;const done=()=>{if(++got>=7){clearTimeout(timer);state.mode="db";setConn("Shared with company · live");}render()};
   const onErr=e=>{setConn("Connection problem: "+e.code)};
   const firsts={};
   const sub=(name,fn)=>db.collection(name).onSnapshot(s=>{fn(s);if(!firsts[name]&&!s.metadata.fromCache){firsts[name]=1;done()}else render()},onErr);
-  sub("ships",s=>{state.ships=s.docs.map(d=>({...d.data(),id:d.id}))});
+  sub("ships",s=>{state.allShips=s.docs.map(d=>({...d.data(),id:d.id}))});
   sub("checks",s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());state.checks=o});
-  sub("incidents",s=>{state.incidents=s.docs.map(d=>({...d.data(),id:d.id}))});
+  sub("incidents",s=>{state.allIncidents=s.docs.map(d=>({...d.data(),id:d.id}))});
   sub("routine",s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());state.routine=o});
   sub("ready",s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());state.ready=o});
+  sub("companies",s=>{state.companies=s.docs.map(d=>({...d.data(),id:d.id}))});
+  sub("settings",s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());state.settings=o});
 }
 
 /* ================== HELPERS ================== */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let role="ship";try{const r=localStorage.getItem("pruva-role");role=(r==="sirket"||r==="company")?"company":"ship"}catch(e){}
+if(session)role=session.role==="ship"?"ship":"company";
 function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>el.hidden=true,2600)}
 const fmtUTC=iso=>{if(!iso)return"—";const d=new Date(iso);if(isNaN(d))return"—";return d.toISOString().slice(0,16).replace("T"," ")+" UTC"};
 const hhmm=iso=>{const d=new Date(iso);return isNaN(d)?"":d.toISOString().slice(11,16)+" UTC"};
@@ -2184,14 +2349,16 @@ async function saveBlob(name,data){
 const saveFile=(name,text)=>saveBlob(name,text);
 
 /* ================== VIEW STATE ================== */
-const views={panel:vHome,rutin:vRoutine,vetting:vReady,manuals:vManuals,help:vHelp,playbook:vGuide,olay:vIncidents,kontrol:vChecks,filo:vShips,mevzuat:vRules};
-const CRUMB={panel:"Home",rutin:"Routine checks",vetting:"Inspection readiness",manuals:"Manuals",help:"How to use",playbook:"Emergency guide",olay:"Incident reports",kontrol:"Ship checklist",filo:"Ships & equipment",mevzuat:"Rules & references"};
+const views={durum:vFleet,firmalar:vCompanies,panel:vHome,rutin:vRoutine,vetting:vReady,manuals:vManuals,help:vHelp,playbook:vGuide,olay:vIncidents,kontrol:vChecks,filo:vShips,mevzuat:vRules};
+const CRUMB={durum:"Fleet status",firmalar:"Companies",panel:"Home",rutin:"Routine checks",vetting:"Inspection readiness",manuals:"Manuals",help:"How to use",playbook:"Emergency guide",olay:"Incident reports",kontrol:"Ship checklist",filo:"Ships & equipment",mevzuat:"Rules & references"};
 let ui={ship:null,eq:"it",sc:"ransomware",marsec:1,inc:null,ctlShip:null,ctlFilter:"all",done:{},params:{},plat:{},linkInc:"",open:{},openIT:{},rtShip:null,rtFreq:"todo",rtOpen:{},eqEdit:null,eqOpen:{},rtPhoto:{},netEdit:false,netFocus:null,rdShip:null,rdReg:"",rdOpen:{},mnlShip:null,mnlLang:"both"};
 try{Object.assign(ui,JSON.parse(sessionStorage.getItem("pruva-ui")||"{}"))}catch(e){}
 if(!SCEN[ui.sc])ui.sc="ransomware"; if(!EQUIP[ui.eq])ui.eq=SCEN[ui.sc].eq;
 function keepUI(){try{sessionStorage.setItem("pruva-ui",JSON.stringify({ship:ui.ship,eq:ui.eq,sc:ui.sc,marsec:ui.marsec,ctlShip:ui.ctlShip,params:ui.params,plat:ui.plat,linkInc:ui.linkInc,done:ui.done,rtShip:ui.rtShip,rdShip:ui.rdShip,rdReg:ui.rdReg,mnlShip:ui.mnlShip,mnlLang:ui.mnlLang}))}catch(e){}}
-function current(){const h=location.hash.slice(1);return views[h]?h:"panel"}
+function current(){const h=location.hash.slice(1);return views[h]&&allowed(h)?h:homeView()}
 function render(){
+  scope();if(session&&!sessionOK()){session=null;try{localStorage.removeItem("cg-session")}catch(e){}}syncSession();
+  if(!session){$("#main").innerHTML=state.mode==="loading"?`<div class="view"><div class="empty">Loading…</div></div>`:`<div class="view">${vSignIn()}</div>`;if(state.mode!=="loading")bindSignIn();const cr=document.getElementById("crumb");if(cr)cr.textContent="Sign in";return}
   const v=current();
   document.querySelectorAll("#nav a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+v?"page":"false"));
   const fid=document.activeElement?.id;
@@ -2230,7 +2397,7 @@ function vHome(){
       <li><b>Incident reports</b> — every step you tick is written into the report with the time. The company uses it to inform the authorities.</li>
       <li><b>Routine checks</b> — small daily, weekly, monthly, 3-monthly and yearly checks. The app shows what is due and what is overdue.</li>
       <li><b>Inspection readiness</b> — prepare for the SIRE 2.0, RightShip and TMSA cyber questions; see what the inspector looks for.</li>
-      <li><b>Manuals</b> — create the ship's own Cyber Security Manual as a PDF. The full user guide is on the <a href="#help">How to use</a> page.</li>
+      <li><b>How to use</b> — the full user guide is on the <a href="#help">How to use</a> page. The auditor creates the ship's Cyber Security Manual.</li>
       <li><b>Ship checklist</b> — simple yes/no questions that inspectors ask. The ship answers, the company checks and signs off.</li>
       <li><b>Ships &amp; equipment</b> — the list of computers and computer-controlled equipment on board.</li></ol></section>`;
 }
@@ -2425,7 +2592,7 @@ function vShips(){
       <label class="f">Ship name<input id="sh_name" value="${esc(s.name)}" required></label>
       <label class="f">IMO number<input id="sh_imo" class="mono" value="${esc(s.imo||"")}" inputmode="numeric" maxlength="7"></label>
       <label class="f">Flag<input id="sh_flag" value="${esc(s.flag||"")}"></label>
-      <label class="f">Ship type<select id="sh_type">${Object.entries(STYPES).map(([k,v])=>`<option value="${k}" ${k===shipKind(s)?"selected":""}>${v.label}</option>`).join("")}</select><span class="muted small">Inspection items and checklist change with the type.</span></label>
+      <label class="f">Ship type<select id="sh_type">${Object.entries(STYPES).map(([k,v])=>`<option value="${k}" ${k===shipKind(s)?"selected":""}>${v.label}</option>`).join("")}</select><span class="muted small">Inspection items and checklist change with the type.</span></label>${session&&session.role==="admin"?`<label class="f">Company<select id="sh_co"><option value="">— No company —</option>${(state.companies||[]).map(c=>`<option value="${c.id}" ${c.id===s.company?"selected":""}>${esc(c.name)}</option>`).join("")}</select></label>`:""}
       <label class="chk wide"><input type="checkbox" id="sh_eu" ${s.eu?"checked":""}> <span>EU rules apply <span class="muted">(EU flag, or the company is in the EU)</span></span></label>
       <label class="chk wide"><input type="checkbox" id="sh_e26" ${s.e26?"checked":""}> <span>Built under IACS UR E26 <span class="muted">(building contract on or after 1 July 2024)</span></span></label>
       <div class="row wide"><button class="btn primary" type="submit">Save</button><button class="btn ghost" type="button" data-delship="${s.id}">Delete ship</button></div></form></section>
@@ -2479,6 +2646,7 @@ function collectInc(base){
     actions:v("in_act").value,cause:v("in_cause").value,lessons:v("in_less").value,authority:v("in_auth").value,status:v("in_status").value,updated:new Date().toISOString()};
 }
 function bind(v){
+  if(v==="durum"||v==="firmalar")bindFleetCommon();if(v==="firmalar")bindCompanies();
   if(v==="vetting")bindReady();
   if(v==="manuals")bindManuals();
   if(v==="help")bindHelp();
@@ -2539,9 +2707,9 @@ function bind(v){
   }
   if(v==="filo"){
     on("[data-selship]","click",e=>{ui.ship=e.currentTarget.dataset.selship;ui.netEdit=false;ui.eqEdit=null;keepUI();render()});
-    on("[data-newship]","click",()=>{const id=uid("ship");ui.ship=id;keepUI();put("ships",id,{name:"New ship",imo:"",flag:"",type:"",eu:false,e26:false,equipment:[],created:new Date().toISOString()})});
+    on("[data-newship]","click",()=>{const id=uid("ship");ui.ship=id;keepUI();put("ships",id,{company:newShipCompany(),name:"New ship",imo:"",flag:"",type:"",eu:false,e26:false,equipment:[],created:new Date().toISOString()})});
     const sf=$("#shipForm");if(sf){const s=state.ships.find(x=>x.id===ui.ship)||state.ships[0];
-      sf.addEventListener("submit",e=>{e.preventDefault();put("ships",s.id,{...strip(s),name:$("#sh_name").value.trim()||"Unnamed ship",imo:$("#sh_imo").value.trim(),flag:$("#sh_flag").value.trim(),stype:$("#sh_type").value,type:STYPES[$("#sh_type").value].label,eu:$("#sh_eu").checked,e26:$("#sh_e26").checked});toast("Saved")});
+      sf.addEventListener("submit",e=>{e.preventDefault();put("ships",s.id,{...strip(s),name:$("#sh_name").value.trim()||"Unnamed ship",imo:$("#sh_imo").value.trim(),flag:$("#sh_flag").value.trim(),company:$("#sh_co")?$("#sh_co").value:(s.company||newShipCompany()),stype:$("#sh_type").value,type:STYPES[$("#sh_type").value].label,eu:$("#sh_eu").checked,e26:$("#sh_e26").checked});toast("Saved")});
       on("[data-delship]","click",e=>{const b=e.currentTarget;if(b.dataset.confirm){del("ships",s.id);del("checks",s.id);ui.ship=null;toast("Ship deleted")}else{b.dataset.confirm=1;b.textContent="Tap again to delete";b.classList.add("primary")}});
       $("#eqForm").addEventListener("submit",e=>{e.preventDefault();const eq={name:$("#eq_name").value.trim(),type:$("#eq_type").value,vendor:$("#eq_vendor").value.trim(),sw:$("#eq_sw").value.trim(),net:$("#eq_net").value.trim(),updated:$("#eq_upd").value,remote:$("#eq_remote").checked,updates:$("#eq_sw").value.trim()?[{date:$("#eq_upd").value||todayStr(),from:"",to:$("#eq_sw").value.trim(),who:"",note:"Added to equipment list",at:new Date().toISOString(),by:role}]:[]};
         put("ships",s.id,{...strip(s),equipment:[...(s.equipment||[]),eq]});toast("Added")});
